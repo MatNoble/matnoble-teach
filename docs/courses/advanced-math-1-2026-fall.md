@@ -206,28 +206,28 @@ const CDN_BASE = '/pdf/calculus/2026_fall'
   <tbody>
     <tr>
       <td class="chap-num">5.1</td>
-      <td class="chap-title">定积分的概念与几何性质</td>
-      <td class="download-cell"><span class="btn-lock">待更新 🔒</span></td>
+      <td class="chap-title">定积分的概念与性质</td>
+      <td class="download-cell"><a :href="CDN_BASE + '/5-1_definite_integral.pdf'" target="_blank" rel="noopener" class="btn-dl">PDF 📂</a></td>
     </tr>
     <tr>
       <td class="chap-num">5.2</td>
       <td class="chap-title">微积分基本公式（牛顿-莱布尼茨公式）</td>
-      <td class="download-cell"><span class="btn-lock">待更新 🔒</span></td>
+      <td class="download-cell"><a :href="CDN_BASE + '/5-2_fundamental_theorem.pdf'" target="_blank" rel="noopener" class="btn-dl">PDF 📂</a></td>
     </tr>
     <tr>
       <td class="chap-num">5.3</td>
       <td class="chap-title">定积分的换元法与分部积分法</td>
-      <td class="download-cell"><span class="btn-lock">待更新 🔒</span></td>
+      <td class="download-cell"><a :href="CDN_BASE + '/5-3_definite_integration_techniques.pdf'" target="_blank" rel="noopener" class="btn-dl">PDF 📂</a></td>
     </tr>
     <tr>
       <td class="chap-num">5.4</td>
       <td class="chap-title">反常积分及其敛散性判定</td>
-      <td class="download-cell"><span class="btn-lock">待更新 🔒</span></td>
+      <td class="download-cell"><a :href="CDN_BASE + '/5-4_improper_integrals.pdf'" target="_blank" rel="noopener" class="btn-dl">PDF 📂</a></td>
     </tr>
     <tr>
       <td class="chap-num">5.5</td>
       <td class="chap-title">定积分的应用（面积、体积与弧长）</td>
-      <td class="download-cell"><span class="btn-lock">待更新 🔒</span></td>
+      <td class="download-cell"><a :href="CDN_BASE + '/5-5_geometric_applications.pdf'" target="_blank" rel="noopener" class="btn-dl">PDF 📂</a></td>
     </tr>
   </tbody>
 </table>
