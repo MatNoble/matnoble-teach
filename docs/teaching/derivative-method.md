@@ -1,9 +1,8 @@
 ---
-title: 微分万能公式 (Universal Differential Formula)
+title: 微分万能公式：复合函数求导与一阶微分形式不变性
 breadcrumb: 微分万能公式
-titleTemplate: 导数计算专题
-description: 微分万能公式是导数计算与微分计算的教学框架，属于微积分三大计算专题。它利用一阶微分形式不变性，把复合函数求导写成逐层微分的过程。
-tags: ["微积分", "导数", "计算技巧"]
+description: 如何对多层复合函数求导？从链式法则与一阶微分形式不变性出发，掌握由外向内逐层微分的方法，并结合隐函数、参数方程、对数求导和变上限积分例题理解其应用与边界。
+tags: ["微积分", "复合函数求导", "链式法则", "一阶微分形式不变性", "微分万能公式"]
 head:
   - - script
     - type: application/ld+json
@@ -11,14 +10,13 @@ head:
       {
         "@context": "https://schema.org",
         "@type": "TechArticle",
-        "headline": "微分万能公式：导数计算与微分计算方法",
-        "alternativeHeadline": "微积分三大计算之导数篇",
-        "author": {
-          "@type": "Person",
-          "name": "MatNoble"
-        },
-        "description": "微分万能公式是一套针对导数计算与微分计算的教学框架，属于微积分三大计算专题。它利用一阶微分形式不变性，将复合函数求导写成逐层微分的过程。",
-        "keywords": "微分计算, 导数计算, 微积分三大计算, 微分万能公式, 一阶微分逐层展开法, 一阶微分形式不变性, MatNoble"
+        "headline": "微分万能公式：复合函数求导与一阶微分形式不变性",
+        "description": "利用链式法则的微分形式识别复合函数结构，由外向内逐层微分，并讨论隐函数、参数方程、对数求导与变上限积分的应用。",
+        "keywords": "微积分, 复合函数求导, 链式法则, 一阶微分形式不变性, 微分万能公式",
+        "url": "https://teach.matnoble.top/teaching/derivative-method",
+        "mainEntityOfPage": "https://teach.matnoble.top/teaching/derivative-method",
+        "inLanguage": "zh-CN",
+        "author": {"@type": "Person", "name": "MatNoble", "url": "https://matnoble.top/about"}
       }
   - - script
     - type: application/ld+json
@@ -29,275 +27,392 @@ head:
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "什么是微分万能公式？",
+            "name": "微分万能公式与链式法则有什么区别？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "微分万能公式是针对导数计算的简化框架，公式为 dy = d(f(□)) = f'(□) d(□)。它利用一阶微分形式不变性，将复合函数求导（链式法则）写成逐层处理的微分运算。"
+              "text": "数学内容相同。微分万能公式是对链式法则一阶微分形式 d[f(□)] = f'(□) d(□) 的教学命名，重点是用方框保留内层表达式，显式展示由外向内逐层展开的过程。"
             }
           },
           {
             "@type": "Question",
-            "name": "微分万能公式适合哪些场景？",
+            "name": "复合函数求导是由内向外还是由外向内？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "适合处理复合函数、隐函数、参数方程求导以及对数求导法，属于导数计算中的常用方法。"
+              "text": "计算复合函数的值通常由内向外；按一阶微分形式不变性展开微分则由外向内。两种顺序对应不同任务，并不矛盾。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "微分万能公式能替代乘积法则和商法则吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不能。求导前需要先识别函数的运算结构：复合结构使用链式法则，乘积与商分别使用乘积法则与商法则，必要时结合代数变形。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "为什么参数方程的二阶导数不能直接将两个二阶参数导数相除？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "因为二阶导数是将一阶导数再对自变量 x 求导。当 x'(t) ≠ 0 时，每一次对 x 求导都应使用求导算子 (1/x'(t)) d/dt。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "一阶微分形式不变性与换元积分有什么关系？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "二者都建立在链式法则之上。求导时展开 d(g(x))，第一类换元积分（凑微分法）则识别 g'(x) dx 并将其合并为 d(g(x))。"
             }
           }
         ]
       }
 ---
 
-<ArticleHero 
+<ArticleHero
   tag="导数计算"
-  title="微分万能公式 (Universal Formula)" 
-  description="利用一阶微分形式不变性，把链式法则写成逐层微分的计算流程。属于 [微积分专题](/teaching/calculus) 中的导数计算内容。"
+  title="微分万能公式：复合函数求导与一阶微分形式不变性"
+  description="先看清函数的结构，再由外向内逐层微分。"
 />
 
-::: details 摘要 / Takeaways
-**微分万能公式 (Universal Formula)** 是一种导数计算写法。
-- **基本逻辑**：利用一阶微分形式不变性，将 $y=f(g(x))$ 的导数计算转化为微分形式 $\mathrm{d}y = f'(\square)\mathrm{d}(\square)$。
-- **主要用途**：把“链式法则”的复合结构拆成逐层微分，适合处理**隐函数**、**参数方程**与**变上限积分**。
-- **关联术语**：一阶微分形式不变性、逐层微分、微积分三大计算。
+面对一个复杂的函数，应该从哪里开始求导？许多求导错误并不是因为忘记了公式，而是因为没有分清外层函数与内层函数。
+
+本文将链式法则的一阶微分形式称为**微分万能公式**（Universal Differential Formula）。这不是一个新的数学定理，而是一种组织求导过程的教学方法：识别外层函数，把内层函数视为整体，先处理外层，再逐层处理内层。
+
+$$\boxed{\mathrm d[f(\square)]=f'(\square)\,\mathrm d(\square)}$$
+
+方框不是新的变量或运算符，而是内层表达式的占位符。它提醒我们：对外层求导时，内层保持原样；随后再对内层求微分。
+
+本文属于[微积分专题](/teaching/calculus)。你将看到，同一个思想如何贯穿复合函数、隐函数、参数方程、对数求导和变上限积分，并与换元积分发生联系。
+
+## 1. 从一个简单的复合函数开始
+
+求 $y=\sin(x^2)$ 的导数。
+
+先不计算，观察函数是怎样构成的：
+
+$$x\xrightarrow{\text{平方}}x^2\xrightarrow{\text{正弦}}\sin(x^2).$$
+
+平方是内层，正弦是外层。计算函数值时，由内向外；按链式法则展开求导时，可以由外向内。
+
+令 $u=x^2$，根据链式法则，
+
+$$\frac{\mathrm dy}{\mathrm dx}=\frac{\mathrm dy}{\mathrm du}\frac{\mathrm du}{\mathrm dx}=\cos(x^2)\cdot 2x.$$
+
+微分写法则将中间变量直接保留在原表达式中：
+
+$$\begin{aligned}
+\mathrm dy&=\mathrm d[\sin(x^2)]\\
+&=\cos(x^2)\,\mathrm d(x^2)\\
+&=2x\cos(x^2)\,\mathrm dx.
+\end{aligned}$$
+
+由 $\mathrm dy=y'\mathrm dx$ 读出 $y'=2x\cos(x^2)$。
+
+两种方法的数学依据完全相同。微分写法的优势在于，不必为每一层都额外命名一个变量，同时可以清楚地看到尚未处理的微分。
+
+## 2. 为什么这个公式成立？
+
+设 $u=g(x)$，$y=f(u)$，且相关函数在所讨论的点可导。根据链式法则，
+
+$$y'=f'(g(x))g'(x).$$
+
+因此
+
+$$\mathrm dy=f'(g(x))g'(x)\,\mathrm dx=f'(u)\,\mathrm du.$$
+
+若 $u$ 本身就是自变量，仍有 $\mathrm dy=f'(u)\,\mathrm du$。这就是**一阶微分形式不变性**：无论 $u$ 是自变量还是中间变量，$\mathrm dy=f'(u)\mathrm du$ 的形式保持不变。
+
+用方框表示 $u$，便得到本文的统一写法：
+
+$$\mathrm d[f(\square)]=f'(\square)\,\mathrm d(\square).$$
+
+这里不能把微分符号理解为无条件可约分的实数；当 $x$ 是自变量时，导数是 $\mathrm dy$ 相对于 $\mathrm dx$ 的系数。参数求导中的微分商也需要相应的非零条件。
+
+## 3. 怎样由外向内逐层微分？
+
+每一步只做一件事：找出当前微分表达式的最外层函数，对它求导，保持内层不变，并将内层写入新的微分符号中。
+
+### 例 1：三层复合函数求导
+
+求 $y=\ln(\sin(1+x^2))$ 的导数，讨论范围为 $\sin(1+x^2)>0$ 的区间。
+
+$$\underbrace{\ln\bigl(\underbrace{\sin(\underbrace{1+x^2}_{\text{内层}})}_{\text{中层}}\bigr)}_{\text{外层}}$$
+
+| 当前处理的函数 | 保持不变的内层 | 得到的外层导数因子 |
+| --- | --- | --- |
+| $\ln(\square)$ | $\sin(1+x^2)$ | $1/\sin(1+x^2)$ |
+| $\sin(\square)$ | $1+x^2$ | $\cos(1+x^2)$ |
+| $1+x^2$ | $x$ | $2x$ |
+
+$$\begin{aligned}
+\mathrm dy&=\frac{1}{\sin(1+x^2)}\mathrm d[\sin(1+x^2)]\\
+&=\frac{\cos(1+x^2)}{\sin(1+x^2)}\mathrm d(1+x^2)\\
+&=2x\cot(1+x^2)\,\mathrm dx.
+\end{aligned}$$
+
+所以 $\boxed{y'=2x\cot(1+x^2)}$。
+
+注意，逐层展开的对象是尚未处理的 $\mathrm d(\square)$，而不是前面已经得到的导数因子。
+
+### 不只有复合结构：和、积与商
+
+若当前表达式的最外层是加法、乘法或除法，就应选择相应的微分规则：
+
+$$\begin{aligned}
+\mathrm d(u\pm v)&=\mathrm du\pm\mathrm dv,\\
+\mathrm d(uv)&=u\,\mathrm dv+v\,\mathrm du,\\
+\mathrm d\left(\frac uv\right)&=\frac{v\,\mathrm du-u\,\mathrm dv}{v^2}\quad(v\ne0).
+\end{aligned}$$
+
+例如 $y=e^{x^2}\sin x$ 的最外层是乘法，而不是指数或正弦函数：
+
+$$\begin{aligned}
+\mathrm dy&=\sin x\,\mathrm d(e^{x^2})+e^{x^2}\mathrm d(\sin x)\\
+&=e^{x^2}(2x\sin x+\cos x)\,\mathrm dx.
+\end{aligned}$$
+
+因此，所谓统一方法并不是用一个公式替代所有求导规则，而是先识别结构，再选择对应的规则，直到所有微分都展开为自变量的微分。
+
+## 4. 五类常见求导问题
+
+多层复合函数已在上一节说明。下面再看四类典型应用。
+
+### 4.1 隐函数求导：保留变量之间的依赖关系
+
+求由 $x^2+y^2=1+\sin(xy)$ 确定的局部隐函数 $y=y(x)$ 的导数。
+
+假设所讨论的点满足原方程且 $2y-x\cos(xy)\ne0$，隐函数定理保证该点附近可以把 $y$ 表示为 $x$ 的可导函数。例如 $(0,1)$ 满足这些条件。
+
+对等式两边取微分：
+
+$$\begin{aligned}
+2x\,\mathrm dx+2y\,\mathrm dy
+&=\cos(xy)\,\mathrm d(xy)\\
+&=\cos(xy)(y\,\mathrm dx+x\,\mathrm dy).
+\end{aligned}$$
+
+整理得到
+
+$$(2y-x\cos(xy))\,\mathrm dy=(y\cos(xy)-2x)\,\mathrm dx,$$
+
+故
+
+$$\boxed{y'=\frac{y\cos(xy)-2x}{2y-x\cos(xy)}}.$$
+
+微分写法保留了 $\mathrm dy$，也保留了 $y$ 对 $x$ 的依赖关系，并没有假定二者相互独立。
+
+**定点切线：**若只求 $xy-e^x+e^y=0$ 在 $(0,0)$ 处的切线，可先取微分，再代入该点：
+
+$$x\,\mathrm dy+y\,\mathrm dx-e^x\mathrm dx+e^y\mathrm dy=0\quad\Longrightarrow\quad -\mathrm dx+\mathrm dy=0.$$
+
+该点对 $y$ 的偏导数为 $1$，因此切线斜率为 $1$，切线方程为 $y=x$，不必先求一般导数。
+
+### 4.2 参数方程求导：始终分清对哪个变量求导
+
+设 $x=t^2$、$y=t^3$，求一阶和二阶导数。对 $t\ne0$，有 $x'(t)=2t\ne0$，故
+
+$$\frac{\mathrm dy}{\mathrm dx}=\frac{y'(t)}{x'(t)}=\frac{3t^2}{2t}=\frac32t.$$
+
+二阶导数仍然是对 $x$ 求导，而非对 $t$ 求导：
+
+$$\boxed{\frac{\mathrm d^2y}{\mathrm dx^2}=\frac{1}{x'(t)}\frac{\mathrm d}{\mathrm dt}\left(\frac{\mathrm dy}{\mathrm dx}\right)=\frac{3}{4t}}.$$
+
+这里用到的正是链式法则给出的求导算子 $\frac{\mathrm d}{\mathrm dx}=\frac{1}{x'(t)}\frac{\mathrm d}{\mathrm dt}$。原点处不能直接使用这一公式。
+
+### 4.3 对数求导：先变换结构，再求微分
+
+设 $y=x^{\sin x}$，其中 $x>0$。底数和指数都依赖 $x$，可先取自然对数：
+
+$$\ln y=\sin x\ln x.$$
+
+取微分并运用乘积法则：
+
+$$\frac{\mathrm dy}{y}=\left(\cos x\ln x+\frac{\sin x}{x}\right)\mathrm dx.$$
+
+从而
+
+$$\boxed{y'=x^{\sin x}\left(\cos x\ln x+\frac{\sin x}{x}\right)}.$$
+
+对数求导的关键是先将幂指结构转化为更易处理的乘积结构。
+
+### 4.4 变上限积分求导：先识别积分函数，再处理上限
+
+设
+
+$$y=\int_0^{x^2}e^{-t^2}\,\mathrm dt.$$
+
+令 $F(u)=\int_0^u e^{-t^2}\,\mathrm dt$，则 $y=F(x^2)$。由微积分基本定理，$F'(u)=e^{-u^2}$，于是
+
+$$\mathrm dy=e^{-x^4}\mathrm d(x^2)=2xe^{-x^4}\,\mathrm dx.$$
+
+因此 $\boxed{y'=2xe^{-x^4}}$。
+
+即使被积函数没有初等函数形式的原函数，也不妨碍我们使用微积分基本定理与链式法则求导。
+
+## 5. 理论边界：为什么二阶微分一般不具有形式不变性？
+
+设 $u=g(x)$、$y=f(u)$，两函数二阶可导。以 $x$ 为自变量，固定 $\mathrm dx$，则
+
+$$\begin{aligned}
+\mathrm dy&=f'(u)\mathrm du,\\
+\mathrm d^2y&=f''(u)(\mathrm du)^2+f'(u)\mathrm d^2u.
+\end{aligned}$$
+
+当 $u$ 是独立变量并固定 $\mathrm du$ 时，$\mathrm d^2u=0$。当 $u=g(x)$ 是中间变量时，$\mathrm d^2u=g''(x)(\mathrm dx)^2$，一般不能忽略。因此
+
+$$\boxed{y''=f''(g(x))[g'(x)]^2+f'(g(x))g''(x)}.$$
+
+例如，取 $f(u)=u^2$、$u=x^2$，则 $y=x^4$。上式两项分别为 $8x^2$ 和 $4x^2$，相加得到 $12x^2$。漏掉第二项就会得到错误结果。
+
+若 $g$ 为仿射函数，则 $g''=0$，附加项消失。因此应说二阶微分**一般不具有**形式不变性，而不是在所有情况下都失效。
+
+## 6. 从逐层微分到换元积分
+
+若 $F'=f$，链式法则告诉我们：
+
+$$\mathrm d[F(g(x))]=f(g(x))g'(x)\,\mathrm dx.$$
+
+反过来，在适当的区间内，第一类换元积分法（凑微分法）可以写成
+
+$$\begin{aligned}
+\int f(g(x))g'(x)\,\mathrm dx
+&=\int f(g(x))\,\mathrm d(g(x))\\
+&=F(g(x))+C.
+\end{aligned}$$
+
+例如
+
+$$\int 2x\cos(x^2)\,\mathrm dx=\int\cos(x^2)\,\mathrm d(x^2)=\sin(x^2)+C.$$
+
+求导时，我们展开内层微分；积分时，我们识别能够合并成内层微分的因子。这两个方向由同一条链式法则联系起来。
+
+## 7. 专题训练与进阶挑战
+
+建议先判断函数结构，再动笔求微分。以下习题的提示与结果可以展开查看。
+
+::: details 基础 1：多层复合函数
+求 $y=\arctan(e^{3x})$ 的微分和导数。
+
+$$\mathrm dy=\frac{1}{1+e^{6x}}\mathrm d(e^{3x})=\frac{3e^{3x}}{1+e^{6x}}\mathrm dx.$$
+
+所以 $y'=3e^{3x}/(1+e^{6x})$。
 :::
 
-## 1. 引例：为什么要用“微分”算“导数”？
+::: details 基础 2：幂指函数与对数微分
+求 $y=x^{\sin x}$（$x>0$）的导数。
 
-在正式介绍法则之前，我们先看一个简单的例子。
-假设我们需要对 $y = \sin(x^2)$ 求导。
+先取对数 $\ln y=\sin x\ln x$，再求微分，得到
 
-**传统链式法则 (Chain Rule)** 的思维过程是这样的：
-1. 令中间变量 $u = x^2$，则 $y = \sin(u)$。
-2. 应用公式 $y' = \frac{\mathrm{d}y}{\mathrm{d}u} \cdot \frac{\mathrm{d}u}{\mathrm{d}x}$。
-3. 计算 $\cos(u) \cdot 2x = 2x\cos(x^2)$。
+$$y'=x^{\sin x}\left(\cos x\ln x+\frac{\sin x}{x}\right).$$
 
-虽然这个例子很简单，但当函数嵌套层数增加时（例如 $y=\ln(\cos(\sqrt{1+x^2}))$），我们需要引入 $u, v, w$ 等多个中间变量，极易在“谁对谁求导”的问题上晕头转向。
-
-**微分万能公式** 则提供了一种逐层处理的写法：
-我们不关心谁是自变量，只关心**形式**。
-$$ \mathrm{d}(\sin(x^2)) = \cos(x^2) \cdot \mathrm{d}(x^2) = \cos(x^2) \cdot 2x\mathrm{d}x $$
-最后一步两边同除以 $\mathrm{d}x$，即得 $y' = 2x\cos(x^2)$。
-
-这种写法减少了显式设置中间变量的步骤，重点是保持微分形式的一致性。
-
-## 2. 基本法则：微分万能公式
-
-### 定义
-**微分万能公式** 利用 **一阶微分形式不变性**，将微分运算概括为以下通式：
-$$ \mathrm{d}(f(\square)) = f'(\square) \cdot \mathrm{d}(\square) $$
-
-其中 $\square$ 可以是自变量 $x$，也可以是中间变量 $u$，还可以是一个复合函数式。
-
-### 理论基础
-微积分教材中有一条常用性质：
-> **一阶微分形式不变性**：无论 $u$ 是自变量还是中间变量，微分表达式 $\mathrm{d}y = f'(u)\mathrm{d}u$ 的形式始终保持不变。
-
-这意味着，我们可以在不拆解复合结构的情况下，直接对最外层函数进行微分，然后将内层函数作为一个整体（$\square$）保留到 $\mathrm{d}(\square)$ 中等待下一步处理。
-
-## 3. 解题步骤：逐层微分
-
-我们将计算过程标准化为以下三个步骤：
-
-### 第一步：识别外层函数
-先识别当前函数结构中**最外层**的函数 $f$。
-例如：对于 $\ln(\sin x)$，最外层是 $\ln(\square)$，内层 $\square$ 是 $\sin x$。
-
-### 第二步：套用公式 (Apply Formula)
-写出外层函数的导数 $f'(\square)$，**完全照抄**内层函数 $\square$，然后乘以 $\mathrm{d}(\square)$。
-$$ \mathrm{d}(\ln(\sin x)) = \frac{1}{\sin x} \cdot \mathrm{d}(\sin x) $$
-
-### 第三步：递归处理 (Recurse)
-查看 $\mathrm{d}(\square)$ 中的 $\square$ 是否还需要继续微分。
-- 如果 $\square$ 是 $x$，则结束，写成 $\mathrm{d}x$。
-- 如果 $\square$ 仍是复合函数，重复第一步。
-$$ \dots = \frac{1}{\sin x} \cdot (\cos x \mathrm{d}x) = \cot x \mathrm{d}x $$
-
----
-
-## 4. 典型例题
-
-这一写法在**隐函数**与**参数方程**求导中比较方便。
-
-### 场景一：隐函数求导 (Implicit Differentiation)
-**题目**：求由方程 $x^2 + y^2 = \sin(xy)$ 确定的隐函数 $y=y(x)$ 的导数 $y'$。
-
-**解法**：
-直接对等式两边同时取微分 $\mathrm{d}$（记住：$x$ 和 $y$ 地位平等，谁也不必特意对谁求导）：
-$$ \mathrm{d}(x^2) + \mathrm{d}(y^2) = \mathrm{d}(\sin(xy)) $$
-
-利用万能公式展开：
-$$ 2x\mathrm{d}x + 2y\mathrm{d}y = \cos(xy) \cdot \mathrm{d}(xy) $$
-
-右边利用乘法法则 $\mathrm{d}(uv) = u\mathrm{d}v + v\mathrm{d}u$：
-$$ 2x\mathrm{d}x + 2y\mathrm{d}y = \cos(xy) \cdot (y\mathrm{d}x + x\mathrm{d}y) $$
-
-现在的任务只是简单的代数变形（移项）：
-$$ (2y - x\cos(xy))\mathrm{d}y = (y\cos(xy) - 2x)\mathrm{d}x $$
-
-$$ y' = \frac{\mathrm{d}y}{\mathrm{d}x} = \frac{y\cos(xy) - 2x}{2y - x\cos(xy)} $$
-
-**点评**：相比于两边同时对 $x$ 求导，微分法把 $\mathrm{d}x$ 与 $\mathrm{d}y$ 明确保留下来，能减少漏写 $y'$ 的错误。
-
-#### 进阶技巧：定点切线斜率的直接代点求解法
-在求隐函数曲线在指定点 $(x_0, y_0)$ 处的切线斜率时，**切忌先移项通分求一般导函数**！
-例如：求 $xy - e^x + e^y = 0$ 在点 $(0, 0)$ 处的切线方程。
-1. 两端直接取微分：$(x\mathrm{d}y + y\mathrm{d}x) - e^x\mathrm{d}x + e^y\mathrm{d}y = 0$；
-2. **直接代入点 $(0, 0)$**：
-   $$(0 + 0) - 1\cdot\mathrm{d}x + 1\cdot\mathrm{d}y = 0 \implies \mathrm{d}y = \mathrm{d}x \implies k = \left.\frac{\mathrm{d}y}{\mathrm{d}x}\right|_{(0, 0)} = 1$$
-3. 立即写出切线方程 $y = x$，避免了任何代数符号的繁冗化简！
-
-### 场景二：参数方程二阶导 (Second Derivative)
-**题目**：已知 $\begin{cases} x = t^2 \\ y = t^3 \end{cases}$，求 $\frac{\mathrm{d}^2y}{\mathrm{d}x^2}$。
-
-**解法**：
-1. **求一阶导**：
-   $$ \frac{\mathrm{d}y}{\mathrm{d}x} = \frac{\mathrm{d}(t^3)}{\mathrm{d}(t^2)} = \frac{3t^2\mathrm{d}t}{2t\mathrm{d}t} = \frac{3}{2}t $$
-   
-2. **求二阶导**（**核心避坑点**）：
-   很多同学会直接对 $t$ 求导得 $3/2$，这是严重错误的！二阶导是对 $x$ 求导。
-   利用微分定义：
-   $$ \frac{\mathrm{d}^2y}{\mathrm{d}x^2} = \frac{\mathrm{d}(y')}{\mathrm{d}x} = \frac{\mathrm{d}(\frac{3}{2}t)}{\mathrm{d}(t^2)} $$
-   
-   再次使用万能公式：
-   $$ = \frac{\frac{3}{2}\mathrm{d}t}{2t\mathrm{d}t} = \frac{3}{4t} $$
-
-**点评**：牢记分母必须再除以一个 $\mathrm{d}x$（即 $x'(t)\mathrm{d}t$），绝不可直接对参数 $t$ 求导就结束。
-
----
-
-## 5. 理论边界：为什么二阶微分不具有形式不变性？
-
-在微积分学习中，必须警惕将一阶性质盲目外推到高阶。**一阶微分形式守恒，但二阶微分形式不变性必然失效**！
-
-对一阶微分 $\mathrm{d}y = f'(u)\mathrm{d}u$ 再次施加微分算子，根据 Leibniz 乘积法则：
-$$ \mathrm{d}^2 y = \mathrm{d}[f'(u)\mathrm{d}u] = f''(u)(\mathrm{d}u)^2 + f'(u)\mathrm{d}^2u $$
-
-- **若 $u$ 是自变量**：$\mathrm{d}u = \Delta u$ 为常增量，$\mathrm{d}^2u = 0$，故 $\mathrm{d}^2y = f''(u)(\mathrm{d}u)^2$；
-- **若 $u$ 是中间变量**：$\mathrm{d}^2u = g''(x)(\mathrm{d}x)^2 \ne 0$，附加项 $f'(u)\mathrm{d}^2u$ 破缺了形式不变性。
-
-在几何与动力学中，这一附加项恰好反映了中间变量参数化轨迹自身的“曲率”与“加速度”。这也从根本上解释了为什么参数方程求二阶导时分母必须再除以 $\mathrm{d}x$。
-
----
-
-## 6. 对偶延伸：直通第一类换元积分法（凑微分法）
-
-一阶微分形式不变性是导数计算与积分计算之间的对偶纽带：
-- **求导方向**：$\mathrm{d}(g(x)) = g'(x)\mathrm{d}x$（逐层拆解微分）；
-- **积分方向**：$g'(x)\mathrm{d}x = \mathrm{d}(g(x))$（将因子聚拢为内层微分）。
-
-$$ \int f(g(x))g'(x)\mathrm{d}x = \int f(g(x))\mathrm{d}(g(x)) \overset{u=g(x)}{=\mkern-3mu=\mkern-3mu=\mkern-3mu=} \int f(u)\mathrm{d}u = F(g(x)) + C $$
-掌握微分万能公式的“层层剥”思维，将为后续学习不定积分的“凑微分法”提供浑然一体的代数直觉。
-
----
-
-## 7. 专题训练与高阶挑战 (Exercises & Challenges)
-
-建议拿出纸笔，先自行推导，再点击展开查看提示与结果。
-
-### 7.1 基础达标训练
-
-::: details 习题 1：多层复合函数
-**题目**：求 $y = \arctan(e^{3x})$ 的微分 $\mathrm{d}y$ 与导数 $y'$。
-
-**解答**：
-$$ \mathrm{d}y = \frac{1}{1+(e^{3x})^2} \cdot \mathrm{d}(e^{3x}) = \frac{1}{1+e^{6x}} \cdot e^{3x} \cdot \mathrm{d}(3x) = \frac{3e^{3x}}{1+e^{6x}}\mathrm{d}x $$
-两边除以 $\mathrm{d}x$ 即得 $y' = \frac{3e^{3x}}{1+e^{6x}}$。
+完整过程见第 4.3 节。
 :::
 
-::: details 习题 2：幂指函数与对数微分
-**题目**：求 $y = x^{\sin x}$ 的导数（$x>0$）。
+::: details 挑战 1：根式与反三角函数
+求 $y=\arctan\left(\frac{\sqrt{1+x^2}-1}{x}\right)$（$x\ne0$）的导数。
 
-**解答**：
-两边取对数：$\ln y = \sin x \cdot \ln x$。
-利用对数微分恒等式 $\frac{\mathrm{d}y}{y} = \mathrm{d}(\sin x \cdot \ln x)$：
-$$ \frac{1}{y}\mathrm{d}y = \cos x \ln x \mathrm{d}x + \sin x \cdot \frac{1}{x}\mathrm{d}x \implies \mathrm{d}y = x^{\sin x} \left(\cos x \ln x + \frac{\sin x}{x}\right)\mathrm{d}x $$
-两边除以 $\mathrm{d}x$ 即得 $y' = x^{\sin x} \left(\cos x \ln x + \frac{\sin x}{x}\right)$。
+令 $u=\frac{x}{\sqrt{1+x^2}+1}$。有 $|u|<1$，故 $y\in(-\pi/4,\pi/4)$。由正切倍角公式，$\tan(2y)=x$，从而 $2y=\arctan x$。
+
+$$\boxed{y'=\frac{1}{2(1+x^2)}}.$$
+
+原函数在 $x=0$ 未定义，但可以连续延拓为 $y(0)=0$。直接逐层微分亦可得到相同结果，但先化简函数结构能显著减少代数运算。
 :::
 
-### 7.2 高阶进阶挑战（竞赛与考研压轴级）
+::: details 挑战 2：笛卡尔叶形线的二阶导数
+设 $x^3+y^3-3axy=0$，$a>0$，且 $y^2-ax\ne0$。求局部隐函数的二阶导数。
 
-以下精选五类典型高阶难题，全面展现微分万能公式在降低符号栈深度、避免繁琐通分与参数高阶求导中的降维打击优势。
+第一次取微分并比较 $\mathrm dx$ 的系数，得到
 
-::: details 挑战 1：多层根式反三角复合的微分展开
-**题目**：求函数 $y = \arctan\left( \frac{\sqrt{1+x^2} - 1}{x} \right)$ 的导数 $y'$。
+$$(x^2-ay)+(y^2-ax)y'=0.$$
 
-**解题心法**：
-- **传统做法**：直接商求导通分极繁，根式平方与分母通分极易算错；
-- **微分万能公式**：两端施加微分 $\mathrm{d}y = \frac{1}{1+u^2}\mathrm{d}u$，内层微分 $\mathrm{d}u$ 中公因式 $(\sqrt{1+x^2}-1)$ 与分母自然相消；或者利用正切半角代数恒等式 $x = \tan(2y)$ 两端直接微分。
+再对 $x$ 求导：
 
-**核心结果**：
-$$ y' = \frac{1}{2(1+x^2)} $$
-*(完整两种解法的步步代数消去过程详见讲义第 2.1 节)*
+$$2x-2ay'+2y(y')^2+(y^2-ax)y''=0.$$
+
+代入 $y'=(ay-x^2)/(y^2-ax)$，利用原方程化简，得到
+
+$$\boxed{y''=-\frac{2a^3xy}{(y^2-ax)^3}}.$$
 :::
 
-::: details 挑战 2：隐函数高阶导数的二次施微平衡法
-**题目**：设笛卡尔叶形线方程为 $x^3 + y^3 - 3axy = 0$（$a > 0$），求其二阶导数 $\frac{\mathrm{d}^2 y}{\mathrm{d}x^2}$。
+::: details 挑战 3：星形线的导数、法线与曲率
+设 $x=a\cos^3t$，$y=a\sin^3t$（$a>0$），在 $\sin t\cos t\ne0$ 时，求一阶、二阶导数，并求 $t=\pi/4$ 处的法线和曲率。
 
-**解题心法**：
-- **传统做法**：先解出 $y'$ 分式，再用商法则二阶求导并把 $y'$ 表达式反复代入通分，运算量极大；
-- **微分万能公式**：对一阶微分平衡式 $(x^2-ay)\mathrm{d}x + (y^2-ax)\mathrm{d}y = 0$ 再次直接施微，利用自变量性质令 $\mathrm{d}^2x = 0$，将问题转化为关于 $\mathrm{d}^2y$ 的纯一次线性方程！
+$$\frac{\mathrm dy}{\mathrm dx}=-\tan t,\qquad \frac{\mathrm d^2y}{\mathrm dx^2}=\frac{1}{3a\cos^4t\sin t}.$$
 
-**核心结果**：
-$$ \frac{\mathrm{d}^2 y}{\mathrm{d}x^2} = -\frac{2a^3 xy}{(y^2 - ax)^3} $$
-*(完整二次微分平衡推导与多项式对称化简详见讲义第 2.2 节)*
+在 $t=\pi/4$ 处，坐标为 $(a\sqrt2/4,a\sqrt2/4)$，切线斜率为 $-1$，法线斜率为 $1$，故法线方程为 $y=x$。
+
+根据平面曲线的曲率公式 $K=|y''|/(1+(y')^2)^{3/2}$，得 $K=2/(3a)$。
 :::
 
-::: details 挑战 3：参数曲线高阶导数与曲率分析
-**题目**：设星形线方程为 $\begin{cases} x = a\cos^3 t \\ y = a\sin^3 t \end{cases}$（$a > 0$），求 $\frac{\mathrm{d}y}{\mathrm{d}x}$、$\frac{\mathrm{d}^2 y}{\mathrm{d}x^2}$ 以及 $t = \frac{\pi}{4}$ 处的法线方程与曲率 $K$。
+::: details 挑战 4：反函数的高阶导数
+设 $y=f(x)$ 在区间内严格单调且三阶连续可导，并在所讨论的点满足 $f'(x)\ne0$。反函数记为 $x=g(y)$。
 
-**解题心法**：
-- 一阶导为坐标微分之商：$\frac{\mathrm{d}y}{\mathrm{d}x} = -\tan t$；
-- 二阶导切忌将参数二次导相除，而必须执行微商递归 $\frac{\mathrm{d}(y'_x)}{\mathrm{d}x} = \frac{\mathrm{d}(-\tan t)}{\mathrm{d}x}$，深刻体现形式不变性破缺的补偿机理。
+利用 $g'(y)=1/f'(x)$ 和求导算子 $\frac{\mathrm d}{\mathrm dy}=\frac{1}{f'(x)}\frac{\mathrm d}{\mathrm dx}$，逐次计算得到
 
-**核心结果**：
-$$ \frac{\mathrm{d}y}{\mathrm{d}x} = -\tan t, \quad \frac{\mathrm{d}^2 y}{\mathrm{d}x^2} = \frac{1}{3a\cos^4 t \sin t}, \quad K\Big|_{t=\frac{\pi}{4}} = \frac{2}{3a} $$
-*(完整定点曲率半径与法线方程推导详见讲义第 2.3 节)*
+$$g''(y)=-\frac{f''(x)}{[f'(x)]^3},\qquad g'''(y)=\frac{3[f''(x)]^2-f'''(x)f'(x)}{[f'(x)]^5}.$$
 :::
 
-::: details 挑战 4：反函数高阶导数的算子化推导
-**题目**：设 $y = f(x)$ 严格单调且三阶可导，反函数为 $x = g(y)$。推导反函数二阶导数 $g''(y)$ 与三阶导数 $g'''(y)$ 用 $f$ 的各阶导数表示的公式。
+::: details 挑战 5：复杂多因子根式的对数微分
+求 $y=\sqrt[3]{\frac{(x-1)^2\sqrt{x+2}}{(x+3)^4e^{\sin x}}}$ 的微分及导数。
 
-**解题心法**：
-- 导数本质是微分商：$\frac{\mathrm{d}x}{\mathrm{d}y} = [f'(x)]^{-1}$；
-- 对 $y$ 的高阶求导，即不断在分子分母同时施加 $\mathrm{d}$ 算子并除以 $\mathrm{d}y = f'(x)\mathrm{d}x$，两行代数演算彻底规避复合求导爆炸。
+原函数定义域为 $[-2,+\infty)$。在 $x>-2$ 且 $x\ne1$ 时，$y>0$，可以取对数：
 
-**核心结果**：
-$$ g''(y) = -\frac{f''(x)}{[f'(x)]^3}, \quad g'''(y) = \frac{3[f''(x)]^2 - f'''(x)f'(x)}{[f'(x)]^5} $$
-*(完整三阶商法则算子化展开推导详见讲义第 2.4 节)*
+$$\ln y=\frac13\left(2\ln|x-1|+\frac12\ln(x+2)-4\ln(x+3)-\sin x\right).$$
+
+因此
+
+$$y'=\frac y3\left(\frac{2}{x-1}+\frac{1}{2(x+2)}-\frac4{x+3}-\cos x\right),\qquad \mathrm dy=y'\mathrm dx.$$
+
+$x=1$ 处的局部行为与 $|x-1|^{2/3}$ 相同，不存在有限导数；$x=-2$ 为定义域端点，也不存在有限右导数。
 :::
 
-::: details 挑战 5：复杂多因子根式与幂指结构的对数微分法
-**题目**：求函数 $y = \sqrt[3]{\frac{(x-1)^2 \sqrt{x+2}}{(x+3)^4 e^{\sin x}}}$ 的微分 $\mathrm{d}y$ 与导数 $y'$。
+## 8. 完整讲义与 PDF 下载
 
-**解题心法**：
-- 两端取对数将连乘除、开方降阶为加减法；
-- 两端直接施加 $\mathrm{d}$ 算子，左端恒为 $\frac{\mathrm{d}y}{y}$，右端逐项一次展开，再乘以 $y$ 即得总微分，完全免除求导通分梦魇。
-
-**核心结果**：
-$$ y' = \frac{1}{3} \sqrt[3]{\frac{(x-1)^2 \sqrt{x+2}}{(x+3)^4 e^{\sin x}}} \left[ \frac{2}{x-1} + \frac{1}{2(x+2)} - \frac{4}{x+3} - \cos x \right] $$
-*(完整对数导子展开过程详见讲义第 2.5 节)*
-:::
-
-> 💡 **进阶提示**：以上 5 道高阶挑战题目的**完整手把手步步推导、代数化简心法、以及与传统链式法则的符号复杂度对比**，已完整收录在讲义第二章中，欢迎下载高清讲义 PDF 研读！
-
----
-
-## 8. 完整讲义与高清 PDF 下载
-
-本专题的完整学术讲义已整理为符合现代排版标准的 LaTeX 文档，涵盖定理严谨证明、双解对比全表及高阶曲率机理分析：
+网页正文已经覆盖主要计算方法及适用条件。配套 PDF 提供更多推导与训练材料。若讲义中存在与本文不同的例题或条件，请以本文经修订的数学表述为准。
 
 <DownloadCard
   code="0365"
   fileUrl="/downloads/universal_differential_formula_notes.pdf"
 >
-  <template #default>微积分三大计算之导数篇：微分万能公式深度特训讲义 PDF</template>
+  <template #default>微积分三大计算之导数篇：微分万能公式讲义 PDF</template>
   <template #description>
     关注微信公众号「数学思维探究社」，回复“微分万能公式”获取四位数字下载码。
   </template>
 </DownloadCard>
 
----
+## 9. 常见问题
+
+### 微分万能公式与链式法则有什么区别？
+
+数学内容相同。微分万能公式是本文对链式法则一阶微分写法的教学命名，重点是用方框保留内层表达式，显式展示逐层展开的过程。
+
+### 复合函数求导是由内向外还是由外向内？
+
+计算复合函数的值通常由内向外；按本文的方法展开微分则由外向内。两种顺序对应不同任务，不矛盾。
+
+### 微分万能公式能替代乘积法则和商法则吗？
+
+不能。需要先识别函数的运算结构：复合结构使用链式法则，乘积与商分别使用相应规则，必要时结合代数变形。
+
+### 为什么参数方程的二阶导数不能直接将两个二阶参数导数相除？
+
+因为二阶导数是将一阶导数再对 $x$ 求导。当 $x'(t)\ne0$ 时，每一次对 $x$ 求导都应使用算子 $\frac{1}{x'(t)}\frac{\mathrm d}{\mathrm dt}$。
+
+### 一阶微分形式不变性与换元积分有什么关系？
+
+二者都建立在链式法则上。求导展开 $\mathrm d(g(x))$，换元积分则识别 $g'(x)\mathrm dx$ 并将其合并为 $\mathrm d(g(x))$。
 
 ## 总结
 
-**微分万能公式** 建立在一阶微分形式不变性的坚实代数基础之上。莱布尼茨符号 $\mathrm{d}y$ 与 $\mathrm{d}x$ 绝非形式主义的点缀，而是切空间最优线性逼近的真实反映。熟练掌握这一体系，能够将复杂的微积分分析推导转化为利落清晰的代数平衡运算。
+求导首先是一个识别函数结构的问题。面对复杂函数，先问它是由哪些基本函数、哪些运算构成的，再决定当前应该使用哪一条求导规则。
 
+对于复合结构，用方框暂时保留内层，反复应用
+
+$$\mathrm d[f(\square)]=f'(\square)\,\mathrm d(\square).$$
+
+最终将微分写成 $\mathrm dy=A(x)\mathrm dx$，便可读出 $y'=A(x)$。
+
+这种方法的价值不在于增加一条需要记忆的公式，而在于让函数结构与求导过程保持清晰的对应关系。
+
+继续学习：[微积分专题](/teaching/calculus) · [教学讲义目录](/teaching/)
