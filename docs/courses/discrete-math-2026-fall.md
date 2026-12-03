@@ -208,6 +208,35 @@ const CDN_BASE = '/pdf/discrete/2026-2027-1'
   </tbody>
 </table>
 
+### 第 6 章：特殊图
+
+<table class="academic-table">
+  <thead>
+    <tr>
+      <th style="width: 12%">章节</th>
+      <th style="width: 73%">知识要点</th>
+      <th style="width: 15%; text-align: center;">授课课件</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="chap-num">6.1</td>
+      <td class="chap-title">二部图、匹配与总复习</td>
+      <td class="download-cell"><a :href="CDN_BASE + '/6-1_Bipartite_Graphs_and_Matching.pdf'" target="_blank" rel="noopener" class="btn-dl">PDF 📂</a></td>
+    </tr>
+    <tr>
+      <td class="chap-num">6.2</td>
+      <td class="chap-title">欧拉图与哈密顿图</td>
+      <td class="download-cell"><a :href="CDN_BASE + '/6-2_Euler_Hamiltonian_Graphs.pdf'" target="_blank" rel="noopener" class="btn-dl">PDF 📂</a></td>
+    </tr>
+    <tr>
+      <td class="chap-num">6.3</td>
+      <td class="chap-title">平面图</td>
+      <td class="download-cell"><a :href="CDN_BASE + '/6-3_Planar_Graphs.pdf'" target="_blank" rel="noopener" class="btn-dl">PDF 📂</a></td>
+    </tr>
+  </tbody>
+</table>
+
 <style scoped>
 
 
