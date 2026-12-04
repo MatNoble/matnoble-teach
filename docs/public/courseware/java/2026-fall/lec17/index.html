@@ -791,6 +791,7 @@ h1.title,h2.title,.h1,.h2{font-weight:600}
 .cw-fcell.f-pay{background:color-mix(in srgb,var(--c-server) 9%,var(--surface))}
 .cw-fcell.f-sum{background:color-mix(in srgb,var(--c-bad) 9%,var(--surface))}
 .cw-fcell.lit{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.slide .cw-fcell.lit b{color:var(--accent-ink)}
 .cw-fcell.lit i{color:color-mix(in srgb,var(--accent-ink) 75%,var(--accent))}
 .cw-frame-sumbar{position:absolute;top:100%;left:calc(8px + 2 * 66px);width:calc(16 * 66px - 8px);height:12px;margin-top:2px;
   background:color-mix(in srgb,var(--c-now) 30%,transparent);border-left:2px solid var(--c-now);border-right:2px solid var(--c-now)}
@@ -803,6 +804,22 @@ h1.title,h2.title,.h1,.h2{font-weight:600}
 .cw-ffield:focus-visible{outline:3px solid var(--c-now);outline-offset:2px}
 .cw-frame-detail{min-height:2.4em;font-size:23px;line-height:1.5;margin:16px 0 0}
 .cw-frame-detail b{color:var(--c-now)}
+.cw-frame-rows{display:grid;gap:4px;margin-top:14px}
+.cw-frame-rows .cw-ffield{display:grid;grid-template-columns:135px 170px 1fr;gap:14px;align-items:baseline;width:100%;padding:5px 12px;font-size:20px;line-height:1.3}
+.cw-frame-rows .cw-ffield code{display:inline;margin:0;font-size:18px}
+.cw-frame-rows .cw-ffield span{font-size:20px;font-weight:400}
+.roomy .cw-frame-detail.cw-frame-selection{font-size:19px;min-height:1.4em;margin:8px 0 0}
+.cw-frame-explore{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;margin-top:18px;align-items:start}
+.cw-frame-nav{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.cw-frame-nav .cw-ffield{padding:9px 12px;font-size:19px}
+.cw-frame-nav .cw-ffield code{font-size:15px}
+.cw-frame-panel{min-height:260px;padding:20px 26px;border-left:5px solid var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.roomy .card .cw-frame-panel p{font-size:22px;line-height:1.45;margin:8px 0}
+.cw-frame-panel .cw-frame-title{font-size:26px;margin:0 0 10px}
+.cw-frame-controls{display:flex;gap:10px;align-items:center;margin-top:12px}
+.cw-frame-controls .cw-btn{font-size:17px}
+.cw-frame-progress{font:600 17px var(--font-mono);color:var(--text-3);margin-left:auto}
+@media(max-width:800px){.cw-frame-explore{grid-template-columns:1fr}.cw-frame-nav{grid-template-columns:repeat(4,1fr)}.cw-frame-panel{min-height:0}}
 
 /* ---------- 校验盲区三态演示 ---------- */
 .cw-checksim-bar{display:flex;gap:10px;flex-wrap:wrap}
@@ -949,7 +966,7 @@ int length = packet.getLength();</code></pre>
           <li>逐字段数出布局 <code>2+1+1+1+13+1+2</code>，认出长度字节和校验字节。</li>
           <li>先预测再核对：电量 87 改 90 后，哪些字节会变。</li>
         </ul>
-        <p class="dim cw-gap"><strong>完成标志：</strong>解释累加和为什么有一加一减的盲区，CRC 凭什么能发现。</p>
+        <p class="dim cw-gap"><strong>完成标志：</strong>解释累加和为什么有一加一减的盲区。</p>
       </div>
     </div>
     <div class="cw-callout cw-gap">全程只用本机回环 <code>127.0.0.1</code>，端口默认 <code>16017</code>，不需要联网。每个任务都留下<strong>一段能运行的程序</strong>和<strong>一条你能解释的输出</strong>。</div>
@@ -1447,7 +1464,7 @@ java.net.BindException: Address already in use</span>
     …
     at UdpGreetingReceiver.main(UdpGreetingReceiver.java:9)</pre>
         </div>
-        <p class="dim cw-gap"><strong>端口被占用：</strong>上一个接收端还没退出。选中它的标签页点 ■ 停止；或两端一起换端口（例如 <code>16027</code>，在「运行 → 编辑配置…」的「程序实参」里填，做法见第 26 页）。</p>
+        <p class="dim cw-gap"><strong>端口被占用：</strong>上一个接收端还没退出。选中它的标签页点 ■ 停止；或两端一起换端口（例如 <code>16027</code>，在「运行 → 编辑配置…」的「程序实参」里填，做法见后面的「把同一帧装进 UDP 数据报」一页）。</p>
       </div>
       <div class="card now">
         <div class="cw-role">现象三 · 接收端等第二包超时</div>
@@ -1514,390 +1531,277 @@ float z = in.getFloat();</pre>
   <!-- 18 帧解剖（交互） -->
   <section class="slide roomy" data-title="把 21 字节按字段分开看" data-section="任务二 · 一条遥测帧">
     <header class="cw-head tight">
-      <p class="kicker">交互 · 点选字段看索引</p>
+      <p class="kicker">交互拆帧 · 逐个字段读懂一条消息</p>
       <h2 class="h2">把 21 字节按字段分开看</h2>
     </header>
     <div class="cw-body">
     <div class="card" data-frame>
       <div class="cw-frame-wrap">
         <div class="cw-frame-strip" data-frame-cells aria-label="21 字节的帧，每格下方是数组索引"></div>
-        <div class="cw-frame-sumbar" aria-hidden="true"><b>累加和的覆盖范围 · 索引 2–17</b></div>
       </div>
-      <div class="cw-frame-fields" role="group" aria-label="帧的字段">
-        <button type="button" class="cw-ffield" data-f="head" aria-pressed="false">帧头<code>EB 90</code></button>
-        <button type="button" class="cw-ffield" data-f="id" aria-pressed="false">设备 ID<code>01</code></button>
-        <button type="button" class="cw-ffield" data-f="cmd" aria-pressed="false">命令字<code>01</code></button>
-        <button type="button" class="cw-ffield" data-f="len" aria-pressed="false">载荷长度<code>0D</code></button>
-        <button type="button" class="cw-ffield" data-f="pay" aria-pressed="false">载荷<code>13 字节</code></button>
-        <button type="button" class="cw-ffield" data-f="sum" aria-pressed="false">累加和<code>64</code></button>
-        <button type="button" class="cw-ffield" data-f="tail" aria-pressed="false">帧尾<code>0D 0A</code></button>
-      </div>
-      <p class="cw-frame-detail" data-frame-detail aria-live="polite">点一个字段，看它在数组中的位置和用途。</p>
-    </div>
-    <div class="cw-callout cw-gap">布局共 <code>2+1+1+1+13+1+2＝21</code> 字节；载荷 13＝<code>4+4+4+1</code>。帧头、长度、校验、帧尾都是<strong>双方的协议约定</strong>，不是 UDP 提供的。</div>
-    </div>
-  </section>
-
-  <!-- 19 先检查格式，再恢复坐标 -->
-  <section class="slide roomy" data-title="先检查格式，再恢复三个坐标" data-section="任务二 · 一条遥测帧">
-    <header class="cw-head">
-      <p class="kicker">拆解程序 · 字段位置</p>
-      <h2 class="h2">先检查格式，再恢复三个坐标</h2>
-    </header>
-    <div class="cw-body">
-    <div class="grid g2">
-      <div class="card">
-        <div class="cw-role">写的一侧 · encode()</div>
-        <p>按帧表组装：表头四字节 → <code>putFloat()</code> 写三个坐标 → 电量 → 按索引 2–17 算出校验 → 最后写校验字节和帧尾。</p>
-        <p class="dim">先放内容、后补校验：因为校验覆盖的是已经放好的字节。</p>
-      </div>
-      <div class="card accent">
-        <div class="cw-role">读的一侧 · inspect()</div>
-<pre class="cw-snippet">ByteBuffer in = ByteBuffer.wrap(frame)
-        .order(ByteOrder.BIG_ENDIAN);
-in.position(5);
-float x = in.getFloat();</pre>
-        <p class="dim">确认总长、固定字段和校验值之后，才从第 5 格开始读。</p>
-      </div>
-    </div>
-    <div class="cw-callout cw-gap">这里的 <code>position(5)</code> 把读取起点从第 15 讲的数组开头，移到本帧的载荷。顺序不能反：<strong>先检查长度和格式，再访问固定索引</strong>——总长不是 21，就谈不上“索引 17 是电量”。</div>
-    </div>
-  </section>
-
-  <!-- 20 TelemetryFrameLab 完整代码 -->
-  <section class="slide" data-title="拼装与检查一条帧：TelemetryFrameLab" data-section="任务二 · 一条遥测帧">
-    <header class="cw-head tight">
-      <p class="kicker">任务二 · 可运行的完整程序</p>
-      <h2 class="h2">拼装与检查一条帧：TelemetryFrameLab</h2>
-    </header>
-    <div class="cw-body">
-    <div class="cw-codegrid">
-      <div class="card cw-code" style="--code-max:700px;--code-fs:18px;--code-lh:24px" data-marks='[{"find":"byte[] frame = encode(1","badge":"①"},{"find":"static byte[] sendAndReceive","badge":"③"},{"find":"static byte[] encode(","badge":"②"},{"find":"if (frame.length != 21","badge":"④","span":4},{"find":"if ((frame[18] & 0xFF) != checksum(frame))","badge":"⑤"},{"find":"static int checksum(","badge":"⑥"},{"find":"static int crc16(","badge":"⑦"}]'>
-        <div class="cw-code-head">
-          <span class="file">TelemetryFrameLab.java</span>
-          <span class="meta">完整程序 · 105 行 · 可滚动</span>
-          <button type="button" class="cw-btn sm" data-copy="TelemetryFrameLab.java">复制完整代码</button>
+      <div class="cw-frame-explore">
+        <div class="cw-frame-nav" role="group" aria-label="选择一个字段">
+          <button type="button" class="cw-ffield" data-f="head" aria-pressed="false">帧头<code>EB 90</code></button>
+          <button type="button" class="cw-ffield" data-f="id" aria-pressed="false">设备 ID<code>01</code></button>
+          <button type="button" class="cw-ffield" data-f="cmd" aria-pressed="false">命令字<code>01</code></button>
+          <button type="button" class="cw-ffield" data-f="len" aria-pressed="false">载荷长度<code>0D</code></button>
+          <button type="button" class="cw-ffield" data-f="pay" aria-pressed="false">载荷<code>13 字节</code></button>
+          <button type="button" class="cw-ffield" data-f="sum" aria-pressed="false">累加和<code>64</code></button>
+          <button type="button" class="cw-ffield" data-f="tail" aria-pressed="false">帧尾<code>0D 0A</code></button>
         </div>
-        <div class="cw-code-scroll" tabindex="0" data-scroll aria-label="TelemetryFrameLab.java 源代码，内容较长，可滚动查看">
-<pre class="cw-src" id="TelemetryFrameLab.java">import java.net.DatagramPacket;
-import java.net.DatagramSocket;
-import java.net.InetAddress;
-import java.net.InetSocketAddress;
-import java.nio.ByteBuffer;
+        <div>
+          <div class="cw-frame-panel" data-frame-detail aria-live="polite"></div>
+          <div class="cw-frame-controls"><button type="button" class="cw-btn sm" data-frame-prev>← 上一个字段</button><button type="button" class="cw-btn sm" data-frame-next>下一个字段 →</button><span class="cw-frame-progress" data-frame-progress></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cw-callout cw-gap">共 <code>2+1+1+1+13+1+2＝21</code> 字节。字段及含义由通信双方约定，UDP 不负责解释。</div>
+    </div>
+  </section>
+
+  <section class="slide roomy" data-title="同一个字节，为什么会有两个数字？" data-section="任务二 · 一条遥测帧">
+    <header class="cw-head"><p class="kicker">准备知识 · Java 的 byte</p><h2 class="h2">同一个字节，为什么会有两个数字？</h2></header>
+    <div class="cw-body">
+      <div class="grid g2">
+        <div class="card"><div class="cw-role">载荷中的一个字节</div><p>例如 <code>C0</code> 是十六进制写法，二进制是 <code>1100 0000</code>。</p><p>按 0～255 的无符号数理解，它的值是 <strong>192</strong>。</p></div>
+        <div class="card accent"><div class="cw-role">Java 的 byte</div><p><code>byte</code> 按有符号数解释，范围是 <strong>-128～127</strong>。</p><p>同样的 <code>1100 0000</code>，直接打印为 <strong>-64</strong>。</p></div>
+      </div>
+      <div class="cw-callout cw-gap">字节中的 8 位没有变化，变化的是<strong>解释方式</strong>。计算协议中的累加和时，我们希望按 0～255 来加。</div>
+    </div>
+  </section>
+
+  <section class="slide roomy" data-title="&amp; 0xFF：按无符号数读取一个字节" data-section="任务二 · 一条遥测帧">
+    <header class="cw-head"><p class="kicker">准备知识 · 按位与</p><h2 class="h2"><code>&amp; 0xFF</code>：保留低 8 位</h2></header>
+    <div class="cw-body">
+      <div class="grid g2">
+        <div class="card"><div class="cw-role">0xFF 是什么？</div><p><code>0x</code> 表示十六进制；<code>FF</code> 是十进制 <strong>255</strong>。</p><p>写成二进制，低 8 位是 <code>1111 1111</code>。</p><p class="dim"><code>&amp;</code> 是按位与：对应的两位都是 1，结果才是 1。</p></div>
+        <div class="card accent"><div class="cw-role">例子：取出 C0 的 8 位</div><pre class="cw-snippet">C0 的低 8 位  1100 0000
+0xFF 的低 8 位 1111 1111
+按位与的结果   1100 0000</pre><p>结果为 <code>192</code>。Java 运算时先将 byte 提升为 int；<code>&amp; 0xFF</code> 清除高位，只留下这 8 位。</p></div>
+      </div>
+      <div class="cw-callout cw-gap"><code>b &amp; 0xFF</code>：让每个 byte 按 0～255 参与累加；<code>sum &amp; 0xFF</code>：把总和的低 8 位作为校验字节。例如 <code>612 &amp; 0xFF = 100 = 0x64</code>。</div>
+    </div>
+  </section>
+
+  <section class="slide" data-title="第一步：只写入并读出 13 字节载荷" data-section="任务二 · 一条遥测帧">
+    <header class="cw-head tight"><p class="kicker">分步实验 · 先解决一个问题：坐标和电量如何变成字节？</p><h2 class="h2">第一步：只写入并读出 13 字节载荷</h2></header>
+    <div class="cw-body"><div class="cw-codegrid">
+      <div class="card cw-code" style="--code-max:630px;--code-fs:19px;--code-lh:25px">
+        <div class="cw-code-head"><span class="file">PayloadStep.java</span><span class="meta">独立完整程序 · 可滚动</span><button type="button" class="cw-btn sm" data-copy="PayloadStep.java">复制完整代码</button></div>
+        <div class="cw-code-scroll" tabindex="0" data-scroll aria-label="PayloadStep.java 完整代码"><pre class="cw-src" id="PayloadStep.java">import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
-import java.util.Arrays;
 import java.util.HexFormat;
 
-public class TelemetryFrameLab {
+public class PayloadStep {
+    public static void main(String[] args) {
+        // 载荷只有坐标和电量，不包含帧头、校验等字段。
+        ByteBuffer out = ByteBuffer.allocate(13)
+                .order(ByteOrder.BIG_ENDIAN);
+        out.putFloat(1.5f);   // x，占 4 字节
+        out.putFloat(-2.0f);  // y，占 4 字节
+        out.putFloat(0.5f);   // z，占 4 字节
+        out.put((byte) 87);   // 电量，占 1 字节
+        byte[] payload = out.array();
+        String hex = HexFormat.ofDelimiter(&quot; &quot;).withUpperCase()
+                .formatHex(payload);
+        System.out.println(&quot;载荷：&quot; + hex);
+
+        // 用同样的顺序和类型读取。
+        ByteBuffer in = ByteBuffer.wrap(payload)
+                .order(ByteOrder.BIG_ENDIAN);
+        float x = in.getFloat();
+        float y = in.getFloat();
+        float z = in.getFloat();
+        int battery = in.get() &amp; 0xFF;
+        System.out.printf(&quot;坐标：(%s, %s, %s)，电量：%d%%%n&quot;,
+                x, y, z, battery);
+    }
+}</pre></div>
+      </div>
+      <aside class="cw-code-side"><div class="card"><div class="cw-role">运行并核对</div><p>保存为 <code>PayloadStep.java</code>，在 JDK 17 或更高版本中编译运行。</p><pre class="cw-snippet sm">javac PayloadStep.java
+java PayloadStep</pre><p class="dim">预期输出：</p><pre class="cw-snippet sm" style="white-space:pre-wrap;overflow-wrap:anywhere">载荷：3F C0 00 00 C0 00 00 00 3F 00 00 00 57
+坐标：(1.5, -2.0, 0.5)，电量：87%</pre></div>
+      <div class="card accent"><div class="cw-role">自己动手</div><p>运行后修改电量为 90：预测末尾字节，再运行验证。</p><p class="dim">4+4+4+1＝13。按相同的顺序、大端格式写入和读取。</p></div></aside>
+    </div></div>
+  </section>
+
+  <section class="slide" data-title="第二步：在载荷基础上计算累加和" data-section="任务二 · 一条遥测帧">
+    <header class="cw-head tight"><p class="kicker">分步实验 · 沿用第一步生成的载荷，不手写字节</p><h2 class="h2">第二步：在载荷基础上计算累加和</h2></header>
+    <div class="cw-body"><div class="cw-codegrid">
+      <div class="card cw-code" style="--code-max:630px;--code-fs:19px;--code-lh:25px">
+        <div class="cw-code-head"><span class="file">ChecksumStep.java</span><span class="meta">独立完整程序 · 可滚动</span><button type="button" class="cw-btn sm" data-copy="ChecksumStep.java">复制完整代码</button></div>
+        <div class="cw-code-scroll" tabindex="0" data-scroll aria-label="ChecksumStep.java 完整代码"><pre class="cw-src" id="ChecksumStep.java">import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.HexFormat;
+
+public class ChecksumStep {
+    public static void main(String[] args) {
+        // 载荷只有坐标和电量，不包含帧头、校验等字段。
+        ByteBuffer out = ByteBuffer.allocate(13)
+                .order(ByteOrder.BIG_ENDIAN);
+        out.putFloat(1.5f);   // x，占 4 字节
+        out.putFloat(-2.0f);  // y，占 4 字节
+        out.putFloat(0.5f);   // z，占 4 字节
+        out.put((byte) 87);   // 电量，占 1 字节
+        byte[] payload = out.array();
+        String hex = HexFormat.ofDelimiter(&quot; &quot;).withUpperCase()
+                .formatHex(payload);
+        System.out.println(&quot;载荷：&quot; + hex);
+
+        // 用同样的顺序和类型读取。
+        ByteBuffer in = ByteBuffer.wrap(payload)
+                .order(ByteOrder.BIG_ENDIAN);
+        float x = in.getFloat();
+        float y = in.getFloat();
+        float z = in.getFloat();
+        int battery = in.get() &amp; 0xFF;
+        System.out.printf(&quot;坐标：(%s, %s, %s)，电量：%d%%%n&quot;,
+                x, y, z, battery);
+
+        // 在第一步的载荷基础上计算：ID、命令字、长度也参与校验。
+        int deviceId = 1;
+        int command = 1;
+        int payloadLength = payload.length;
+        int sum = deviceId + command + payloadLength;
+        for (byte b : payload) {
+            sum += b &amp; 0xFF; // 将每个字节按 0～255 累加
+        }
+        int checksum = sum &amp; 0xFF; // 总和只保留低 8 位
+        System.out.println(&quot;总和：&quot; + sum);
+        System.out.printf(&quot;校验字节：%02X%n&quot;, checksum);
+    }
+}</pre></div>
+      </div>
+      <aside class="cw-code-side"><div class="card"><div class="cw-role">运行并核对</div><p>保存为 <code>ChecksumStep.java</code>，在 JDK 17 或更高版本中编译运行。</p><pre class="cw-snippet sm">javac ChecksumStep.java
+java ChecksumStep</pre><p class="dim">预期输出：</p><pre class="cw-snippet sm" style="white-space:pre-wrap;overflow-wrap:anywhere">载荷：3F C0 00 00 C0 00 00 00 3F 00 00 00 57
+坐标：(1.5, -2.0, 0.5)，电量：87%
+总和：612
+校验字节：64</pre></div>
+      <div class="card accent"><div class="cw-role">自己动手</div><p>在第一步程序末尾加入本页的校验代码；把电量从 87 改为 88，预测校验值并运行。</p><p class="dim">先加设备 ID、命令字、载荷长度，再加载荷字节；612 取低 8 位得到十六进制 64。</p></div></aside>
+    </div></div>
+  </section>
+
+  <section class="slide" data-title="第三步：把载荷和校验装进完整帧" data-section="任务二 · 一条遥测帧">
+    <header class="cw-head tight"><p class="kicker">分步实验 · 将前两步放在同一条 21 字节帧里</p><h2 class="h2">第三步：把载荷和校验装进完整帧</h2></header>
+    <div class="cw-body"><div class="cw-codegrid">
+      <div class="card cw-code" style="--code-max:630px;--code-fs:19px;--code-lh:25px">
+        <div class="cw-code-head"><span class="file">AssembleFrameStep.java</span><span class="meta">独立完整程序 · 可滚动</span><button type="button" class="cw-btn sm" data-copy="AssembleFrameStep.java">复制完整代码</button></div>
+        <div class="cw-code-scroll" tabindex="0" data-scroll aria-label="AssembleFrameStep.java 完整代码"><pre class="cw-src" id="AssembleFrameStep.java">import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.HexFormat;
+
+public class AssembleFrameStep {
+    public static void main(String[] args) {
+        ByteBuffer out = ByteBuffer.allocate(21).order(ByteOrder.BIG_ENDIAN);
+        out.put((byte) 0xEB).put((byte) 0x90); // 帧头
+        out.put((byte) 1).put((byte) 1).put((byte) 13); // ID、命令、长度
+        out.putFloat(1.5f).putFloat(-2.0f).putFloat(0.5f).put((byte) 87);
+        byte[] frame = out.array();
+        int sum = 0;
+        for (int i = 2; i &lt;= 17; i++) sum += frame[i] &amp; 0xFF;
+        out.put((byte) (sum &amp; 0xFF)); // 校验：索引 18
+        out.put((byte) 0x0D).put((byte) 0x0A); // 帧尾
+        System.out.println(&quot;完整帧：&quot; + HexFormat.ofDelimiter(&quot; &quot;).withUpperCase().formatHex(frame));
+        System.out.printf(&quot;计算校验：%02X；帧中校验：%02X%n&quot;, sum &amp; 0xFF, frame[18] &amp; 0xFF);
+    }
+}
+</pre></div>
+      </div>
+      <aside class="cw-code-side"><div class="card"><div class="cw-role">运行并核对</div><p>保存为 <code>AssembleFrameStep.java</code>，在 JDK 17 或更高版本中编译运行。</p><pre class="cw-snippet sm">javac AssembleFrameStep.java
+java AssembleFrameStep</pre><p class="dim">预期输出：</p><pre class="cw-snippet sm" style="white-space:pre-wrap;overflow-wrap:anywhere">完整帧：EB 90 01 01 0D 3F C0 00 00 C0 00 00 00 3F 00 00 00 57 64 0D 0A
+计算校验：64；帧中校验：64</pre></div>
+      <div class="card accent"><div class="cw-role">自己动手</div><p>找到载荷从哪个索引开始、校验写在哪个索引；与上方帧图对照。</p><p class="dim">先写前 18 字节，再计算并写入校验，最后写入帧尾。</p></div></aside>
+    </div></div>
+  </section>
+
+  <section class="slide roomy" data-title="下一步：把组好的帧发出去" data-section="任务二 · 一条遥测帧"><header class="cw-head tight"><p class="kicker">从本地组帧到两端通信</p><h2 class="h2">下一步：把组好的帧发出去</h2></header><div class="cw-body"><div class="grid g2"><div class="card client"><div class="cw-role">发送端：模拟设备</div><p>沿用上一步组好的 <strong>21 字节</strong>，装进一个数据报，发往 <code>127.0.0.1:16027</code>。</p></div><div class="card server"><div class="cw-role">接收端：监控程序</div><p>先等待数据报；收到后先检查长度、格式与累加和，再读取坐标和电量。</p></div></div><div class="cw-callout cw-gap">这是两个独立 Java 程序，分别运行。先启动接收端，再启动发送端；一次运行发送一帧、接收一帧。</div></div></section>
+
+  <section class="slide" data-title="发送端：组帧并发送一次" data-section="任务二 · 一条遥测帧"><header class="cw-head tight"><p class="kicker">完整程序 · 模拟设备</p><h2 class="h2">发送端：组帧并发送一次</h2></header><div class="cw-body"><div class="cw-codegrid"><div class="card cw-code" style="--code-max:660px;--code-fs:19px;--code-lh:25px"><div class="cw-code-head"><span class="file">TelemetrySender.java</span><span class="meta">独立完整程序 · 可滚动</span><button type="button" class="cw-btn sm" data-copy="TelemetrySender.java">复制完整代码</button></div><div class="cw-code-scroll" tabindex="0" data-scroll aria-label="TelemetrySender.java 完整代码"><pre class="cw-src" id="TelemetrySender.java">import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.HexFormat;
+
+public class TelemetrySender {
     public static void main(String[] args) throws Exception {
-        byte[] frame = encode(1, 1.5f, -2.0f, 0.5f, 87);
-        if (args.length &gt; 0 &amp;&amp; args[0].equals("udp")) {
-            frame = sendAndReceive(frame);
-            System.out.println("UDP 收到：" + frame.length + " 字节");
-        }
-        String hex = HexFormat.ofDelimiter(" ").withUpperCase()
-                .formatHex(frame);
-        System.out.println("原帧：" + hex);
-        inspect(frame);
-
-        byte[] changed = frame.clone();
-        changed[17] = 86; // 模拟数据变化，保留原校验字节。
-        System.out.print("只改电量：");
-        inspect(changed);
-
-        changed[2] = 2; // 编号 +1，抵消电量 -1。
-        System.out.print("再改编号：");
-        inspect(changed);
-        System.out.printf("CRC-16 对照：%04X → %04X%n",
-                crc16(frame), crc16(changed));
-    }
-
-    static byte[] sendAndReceive(byte[] frame) throws Exception {
-        InetAddress loopback = InetAddress.getByName("127.0.0.1");
-        // 接收端已经绑定，发送后再取出排队的数据报。
-        try (DatagramSocket receiver = new DatagramSocket(
-                     new InetSocketAddress(loopback, 0));
-             DatagramSocket sender = new DatagramSocket()) {
-            receiver.setSoTimeout(3_000);
-            sender.send(new DatagramPacket(frame, frame.length,
-                    loopback, receiver.getLocalPort()));
-            byte[] buffer = new byte[64];
-            DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
-            receiver.receive(packet);
-            return Arrays.copyOfRange(buffer, packet.getOffset(),
-                    packet.getOffset() + packet.getLength());
-        }
-    }
-
-    static byte[] encode(int id, float x, float y, float z, int battery) {
+        // 沿用前面的组帧步骤。
         ByteBuffer out = ByteBuffer.allocate(21).order(ByteOrder.BIG_ENDIAN);
         out.put((byte) 0xEB).put((byte) 0x90);
-        out.put((byte) id).put((byte) 1).put((byte) 13);
-        out.putFloat(x).putFloat(y).putFloat(z).put((byte) battery);
+        out.put((byte) 1).put((byte) 1).put((byte) 13);
+        out.putFloat(1.5f).putFloat(-2.0f).putFloat(0.5f);
+        out.put((byte) 87);
         byte[] frame = out.array();
-        out.put((byte) checksum(frame)).put((byte) 0x0D).put((byte) 0x0A);
-        return frame;
-    }
+        int sum = 0;
+        for (int i = 2; i &lt;= 17; i++) sum += frame[i] &amp; 0xFF;
+        out.put((byte) (sum &amp; 0xFF));
+        out.put((byte) 0x0D).put((byte) 0x0A);
 
-    static void inspect(byte[] frame) {
-        // 先检查长度，才能安全地检查固定索引。
-        if (frame.length != 21 || (frame[0] &amp; 0xFF) != 0xEB
-                || (frame[1] &amp; 0xFF) != 0x90
-                || frame[19] != 0x0D || frame[20] != 0x0A
-                || frame[3] != 1 || frame[4] != 13) {
-            System.out.println("拒绝：帧格式错误");
+        // 把整条帧放进一份 UDP 数据报，发给本机 16027 端口。
+        InetAddress target = InetAddress.getByName(&quot;127.0.0.1&quot;);
+        DatagramPacket packet = new DatagramPacket(frame, frame.length, target, 16027);
+        try (DatagramSocket sender = new DatagramSocket()) {
+            sender.send(packet);
+        }
+        System.out.println(&quot;已发送：&quot; + frame.length + &quot; 字节&quot;);
+        System.out.println(HexFormat.ofDelimiter(&quot; &quot;).withUpperCase().formatHex(frame));
+    }
+}</pre></div></div><aside class="cw-code-side"><div class="card"><div class="cw-role">先看熟悉的部分</div><p>前半段沿用第三步：组装帧、计算累加和、写入帧尾。</p></div><div class="card accent"><div class="cw-role">新增加的 UDP 部分</div><p>将 <code>frame</code> 放入 <code>DatagramPacket</code>，调用 <code>send()</code> 发送到本机 16027 端口。</p><p class="dim">发送完成不代表对方一定收到。运行顺序见后面一页。</p></div></aside></div></div></section>
+
+  <section class="slide" data-title="接收端：收到后检查并读取" data-section="任务二 · 一条遥测帧"><header class="cw-head tight"><p class="kicker">完整程序 · 监控程序</p><h2 class="h2">接收端：收到后检查并读取</h2></header><div class="cw-body"><div class="cw-codegrid"><div class="card cw-code" style="--code-max:660px;--code-fs:19px;--code-lh:25px"><div class="cw-code-head"><span class="file">TelemetryReceiver.java</span><span class="meta">独立完整程序 · 可滚动</span><button type="button" class="cw-btn sm" data-copy="TelemetryReceiver.java">复制完整代码</button></div><div class="cw-code-scroll" tabindex="0" data-scroll aria-label="TelemetryReceiver.java 完整代码"><pre class="cw-src" id="TelemetryReceiver.java">import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+
+public class TelemetryReceiver {
+    public static void main(String[] args) throws Exception {
+        byte[] buffer = new byte[256];
+        DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
+        try (DatagramSocket receiver = new DatagramSocket(16027)) {
+            System.out.println(&quot;等待遥测数据，端口 16027……&quot;);
+            receiver.receive(packet);
+        }
+        int length = packet.getLength();
+        System.out.println(&quot;收到：&quot; + length + &quot; 字节&quot;);
+
+        // 先看实际长度，再访问固定位置。
+        if (length != 21) {
+            System.out.println(&quot;拒绝：帧长度错误&quot;);
             return;
         }
-        if ((frame[18] &amp; 0xFF) != checksum(frame)) {
-            System.out.println("拒绝：累加和不匹配");
+        byte[] frame = packet.getData();
+        if ((frame[0] &amp; 0xFF) != 0xEB || (frame[1] &amp; 0xFF) != 0x90
+                || frame[3] != 1 || frame[4] != 13
+                || frame[19] != 0x0D || frame[20] != 0x0A) {
+            System.out.println(&quot;拒绝：帧格式错误&quot;);
             return;
         }
-        // 第 15 讲的坐标读取方式，起点改为载荷索引 5。
+        int sum = 0;
+        for (int i = 2; i &lt;= 17; i++) sum += frame[i] &amp; 0xFF;
+        if ((sum &amp; 0xFF) != (frame[18] &amp; 0xFF)) {
+            System.out.println(&quot;拒绝：累加和不匹配&quot;);
+            return;
+        }
+
+        // 检查通过，从索引 5 开始按顺序读取载荷。
         ByteBuffer in = ByteBuffer.wrap(frame).order(ByteOrder.BIG_ENDIAN);
         in.position(5);
         float x = in.getFloat();
         float y = in.getFloat();
         float z = in.getFloat();
         int battery = in.get() &amp; 0xFF;
-        System.out.printf("设备 %d，坐标 (%s, %s, %s) m，电量 %d%%%n",
+        System.out.printf(&quot;设备 %d，坐标 (%s, %s, %s)，电量 %d%%%n&quot;,
                 frame[2] &amp; 0xFF, x, y, z, battery);
     }
+}</pre></div></div><aside class="cw-code-side"><div class="card"><div class="cw-role">接收并检查</div><p>绑定 16027，等待一次数据报。先检查实际长度，再检查固定字段和累加和。</p></div><div class="card accent"><div class="cw-role">再读取载荷</div><p>检查通过后，从索引 5 开始依次读取三个 <code>float</code> 和电量。</p><p class="dim">本例只接收一包，打印后结束；每次重试要先重新启动接收端。</p></div></aside></div></div></section>
 
-    static int checksum(byte[] frame) {
-        int sum = 0;
-        for (int i = 2; i &lt; 18; i++) {
-            sum += frame[i] &amp; 0xFF;
-        }
-        return sum &amp; 0xFF;
-    }
+  <section class="slide roomy" data-title="分别启动两个程序，观察结果" data-section="任务二 · 一条遥测帧"><header class="cw-head tight"><p class="kicker">机房实操 · 同一台电脑上的两个进程</p><h2 class="h2">分别启动两个程序，观察结果</h2></header><div class="cw-body"><div class="grid g2"><div class="card"><div class="cw-role">准备与启动</div><ol><li>将两个文件保存在同一目录，使用 JDK 17 或更高版本。</li><li>编译：<code>javac TelemetryReceiver.java TelemetrySender.java</code></li><li>窗口 A：运行 <code>java TelemetryReceiver</code>，看到等待提示。</li><li>窗口 B：运行 <code>java TelemetrySender</code>。</li></ol></div><div class="card accent"><div class="cw-role">核对输出</div><p>窗口 B：<code>已发送：21 字节</code>，随后显示帧。</p><p>窗口 A：<code>收到：21 字节</code>，随后显示设备 1、坐标 <code>(1.5, -2.0, 0.5)</code>、电量 <code>87%</code>。</p></div></div><div class="cw-callout cw-gap">如果提示端口已占用，结束占用程序；或将两个程序中的端口同时改成相同的空闲端口，再重试。</div></div></section>
 
-    // CRC-16/CCITT-FALSE，保护同一段数据。
-    static int crc16(byte[] frame) {
-        int crc = 0xFFFF;
-        for (int i = 2; i &lt; 18; i++) {
-            crc ^= (frame[i] &amp; 0xFF) &lt;&lt; 8;
-            for (int bit = 0; bit &lt; 8; bit++) {
-                int polynomial = (crc &amp; 0x8000) == 0 ? 0 : 0x1021;
-                crc = ((crc &lt;&lt; 1) ^ polynomial) &amp; 0xFFFF;
-            }
-        }
-        return crc;
-    }
-}</pre>
-        </div>
-      </div>
-      <aside class="cw-code-side">
-        <div class="card">
-          <div class="cw-role">对照左边的序号</div>
-          <ol class="cw-map-list">
-            <li><b class="cw-b">①</b><div><p>生成原帧：设备 1，坐标 <code>(1.5, -2.0, 0.5)</code>，电量 87。</p></div></li>
-            <li><b class="cw-b">②</b><div><p><code>encode()</code>：按帧表组装 21 字节，最后回填校验与帧尾。</p></div></li>
-            <li><b class="cw-b">③</b><div><p><code>sendAndReceive()</code>：带 <code>udp</code> 参数时才调用，第 26–27 页展开。</p></div></li>
-            <li><b class="cw-b">④</b><div><p><code>inspect()</code> 第一步：长度或固定字段不对，直接拒绝。</p></div></li>
-            <li><b class="cw-b">⑤</b><div><p>第二步：重算索引 2–17 的和，与第 18 字节比对。</p></div></li>
-            <li><b class="cw-b">⑥</b><div><p><code>checksum()</code>：无符号加总，只留低 8 位。</p></div></li>
-            <li><b class="cw-b">⑦</b><div><p><code>crc16()</code>：CRC-16 对照，不是本帧的校验字段。</p></div></li>
-          </ol>
-        </div>
-        <p class="cw-keyhint">保存为 TelemetryFrameLab.java 后直接运行；本页不需要先启动任何 UDP 程序。课堂先跑出结果，再按序号讲读关键段。</p>
-      </aside>
-    </div>
-    </div>
-  </section>
+  <section class="slide roomy" data-title="改一次电量，观察哪些字节变化" data-section="任务二 · 一条遥测帧"><header class="cw-head tight"><p class="kicker">动手练习 · 在正常通信跑通以后</p><h2 class="h2">改一次电量，观察哪些字节变化</h2></header><div class="cw-body"><div class="card"><ol><li>先预测：电量从 <code>87</code> 改成 <code>90</code>，索引 17 的电量和索引 18 的校验各会变成什么？</li><li>在 <code>TelemetrySender.java</code> 中把 <code>out.put((byte) 87)</code> 改为 <code>out.put((byte) 90)</code>，重新编译发送端。</li><li>先重新启动接收端，再运行发送端。对照发送的帧和接收结果。</li></ol></div><details class="cw-reveal cw-gap"><summary>核对结果</summary><div class="body"><p>电量字节从 <code>57</code> 变为 <code>5A</code>，累加和从 <code>64</code> 变为 <code>67</code>；接收端显示电量 90%。坐标字节不变。</p></div></details><div class="cw-callout cw-gap">这是正常更新：发送端会根据新的载荷重新计算校验。完成后可改回 87。</div></div></section>
 
-  <!-- 21 运行观察 -->
-  <section class="slide roomy" data-title="运行一次，观察正常帧和两种变化" data-section="任务二 · 一条遥测帧">
-    <header class="cw-head">
-      <p class="kicker">机房实操 · 编码与检查</p>
-      <h2 class="h2">运行一次，观察正常帧和两种变化</h2>
-    </header>
-    <div class="cw-body">
-    <div class="cw-term">
-      <div class="cw-term-bar"><i></i><i></i><i></i><span>运行窗口 · TelemetryFrameLab（真实输出）</span></div>
-<pre>原帧：EB 90 01 01 0D 3F C0 00 00 C0 00 00 00 3F 00 00 00 57 64 0D 0A
-设备 1，坐标 (1.5, -2.0, 0.5) m，电量 87%
-只改电量：拒绝：累加和不匹配
-再改编号：设备 2，坐标 (1.5, -2.0, 0.5) m，电量 86%
-CRC-16 对照：2F7C → D710</pre>
-    </div>
-    <div class="card accent cw-gap">
-      <div class="cw-role">你来检查</div>
-      <ol>
-        <li>第三行为什么被拒绝？被改动的是哪个字节？</li>
-        <li>第四行为什么又通过了？此时电量和设备号各是多少？</li>
-        <li>最后一行两个 CRC 为什么不同？</li>
-      </ol>
-    </div>
-    <div class="cw-callout cw-gap">只改电量：和减 1，被抓住；再改编号：+1 与 −1 相抵，混过了累加和。下一页把这笔账算清楚。</div>
-    </div>
-  </section>
+  <section class="slide roomy" data-title="收到的数据出错，如何发现？" data-section="任务二 · 一条遥测帧"><header class="cw-head tight"><p class="kicker">单独思考 · 检验累加和的作用</p><h2 class="h2">收到的数据出错，如何发现？</h2></header><div class="cw-body"><div class="grid g2"><div class="card"><div class="cw-role">设想传输时发生变化</div><p>原电量字节是 <code>57</code>，校验字节是 <code>64</code>。如果只有电量变成 <code>56</code>，校验字节仍是 <code>64</code>，接收端会怎样？</p></div><div class="card accent"><div class="cw-role">先自己算，再展开</div><p>原总和 612；电量减 1 后，总和是多少？低 8 位和收到的 <code>64</code> 相同吗？</p></div></div><details class="cw-reveal cw-gap"><summary>核对结果</summary><div class="body"><p>新总和为 611，低 8 位为 <code>63</code>，与收到的 <code>64</code> 不同，因此拒绝。若另一字节同时加 1，两处变化可能抵消，累加和就可能漏检。</p></div></details></div></section>
 
-  <!-- 22 累加和 -->
-  <section class="slide roomy" data-title="只改电量，原来的校验字节还对吗？" data-section="任务二 · 一条遥测帧">
-    <header class="cw-head">
-      <p class="kicker">检错 · 累加和</p>
-      <h2 class="h2">只改电量，原来的校验字节还对吗？</h2>
-    </header>
-    <div class="cw-body">
-    <div class="grid g2">
-      <div class="card">
-        <div class="cw-role">怎么计算</div>
-        <p>把索引 2–17 的字节按无符号数加起来：<code>1+1+13+63+192+…+87＝612＝0x264</code>，只留低 8 位 → <code>0x64</code>，写进索引 18。</p>
-        <p class="dim">改动任何一个被覆盖的字节，和几乎都会变。</p>
-      </div>
-      <div class="card accent">
-        <div class="cw-role">先预测</div>
-        <p>只把电量从 87 改成 86，旧的校验字节 <code>64</code> 还匹配吗？</p>
-        <p>如果<strong>同时</strong>把设备号从 1 改成 2 呢？</p>
-      </div>
-    </div>
-    <details class="cw-reveal cw-gap">
-      <summary>核对结果</summary>
-      <div class="body">
-        <p>只改电量：和变 <code>0x63 ≠ 0x64</code>，拒绝。设备号 +1 与电量 −1 相抵：和回到 <code>0x64</code>，通过——同一帧里的两处改动，累加和只看总量。</p>
-      </div>
-    </details>
-    <div class="cw-callout cw-gap">接收端不能因为“校验通过”就相信每个字节都没被动过——这个盲区，下一页拆开看。</div>
-    </div>
-  </section>
-
-  <!-- 23 CRC 对照（交互） -->
-  <section class="slide roomy" data-title="一加一减骗过累加和，为什么骗不过 CRC？" data-section="任务二 · 一条遥测帧">
-    <header class="cw-head tight">
-      <p class="kicker">检错 · 从总量到位序列</p>
-      <h2 class="h2">一加一减骗过累加和，为什么骗不过 CRC？</h2>
-    </header>
-    <div class="cw-body">
-    <div class="card" data-checksim>
-      <div class="cw-checksim-bar" role="group" aria-label="选择帧的状态">
-        <button type="button" class="cw-btn ghost sm on" data-cs="0" aria-pressed="true">原帧（电量 87）</button>
-        <button type="button" class="cw-btn ghost sm" data-cs="1" aria-pressed="false">只改电量 87→86</button>
-        <button type="button" class="cw-btn ghost sm" data-cs="2" aria-pressed="false">再改设备号 1→2</button>
-      </div>
-      <div class="cw-frame-wrap">
-        <div class="cw-frame-strip" data-cs-cells aria-label="帧的 21 个字节，被改动的格子标红色"></div>
-      </div>
-      <div class="grid g2 cw-gap">
-        <div class="card" data-cs-sum></div>
-        <div class="card" data-cs-crc></div>
-      </div>
-      <p class="cw-checksim-note" data-cs-note aria-live="polite"></p>
-    </div>
-    <div class="grid g2 cw-gap">
-      <div class="card">
-        <div class="cw-role">累加和看的是总量</div>
-        <p class="dim">不同位置的字节一加一减可以相抵；字节挪位也可能凑出同一个和。</p>
-      </div>
-      <div class="card accent">
-        <div class="cw-role">CRC 按顺序处理每一位</div>
-        <p class="dim">把字节串当作多项式，用约定的生成多项式做模 2 除法（异或当减法）。位置和顺序都影响余数——同样的一加一减，余数不同。</p>
-      </div>
-    </div>
-    <div class="cw-callout cw-gap">代码里的 CRC-16/CCITT-FALSE（初值 <code>FFFF</code>、多项式 <code>1021</code>、覆盖索引 2–17）只作对照，本帧真正用的是 1 字节累加和。若协议改用 CRC-16，双方必须统一参数、覆盖范围和字段长度；CRC 也仍可能漏检，只是难得多。上图的数值都来自左边程序的真实运行。</div>
-    </div>
-  </section>
-
-  <!-- 24 quiz：长度字节 -->
-  <section class="slide roomy" data-title="长度字节 0D 说的是多少？" data-section="任务二 · 一条遥测帧">
-    <header class="cw-head">
-      <p class="kicker">课堂检查</p>
-      <h2 class="h2">长度字节 0D 说的是多少？</h2>
-    </header>
-    <div class="cw-body">
-    <div class="card cw-quiz" data-quiz data-answer="1" data-explanation="UDP 的接收长度（getLength()）与协议的载荷长度是两层概念。本例约定一个数据报恰好承载这 21 字节。" data-hint="再想一想：数一数——整条帧 21 字节里，属于载荷的是哪 13 个？">
-      <p class="cw-q">同一帧里，索引 4 的载荷长度 <code>0D</code> 说的是多少？</p>
-      <label><input type="radio" name="udp-frame-length" value="0"> 整个 UDP 数据报为 13 字节。</label>
-      <label><input type="radio" name="udp-frame-length" value="1"> 应用帧的载荷为 13 字节，本例整帧为 21 字节。</label>
-      <button type="button" class="cw-btn ghost" data-check>检查答案</button>
-      <p class="cw-result" aria-live="polite"></p>
-    </div>
-    </div>
-  </section>
-
-  <!-- 25 电量 87→90 实验 -->
-  <section class="slide roomy" data-title="把电量改成 90，哪个字段会变化？" data-section="任务二 · 一条遥测帧">
-    <header class="cw-head">
-      <p class="kicker">机房验收 · 先预测再改数据</p>
-      <h2 class="h2">把电量改成 90，哪个字段会变化？</h2>
-    </header>
-    <div class="cw-body">
-    <div class="card">
-      <div class="cw-role">验证动手结果</div>
-      <ol>
-        <li>找到 <code>encode(1, 1.5f, -2.0f, 0.5f, 87)</code>，把最后一个参数改成 <code>90</code>。</li>
-        <li><strong>先写下预测：</strong>原帧的索引 17、18 会变成什么？三个坐标的字节变不变？</li>
-        <li>重新运行，对照「原帧」那一行核对，再和第一次解析的输出比对。</li>
-      </ol>
-    </div>
-    <details class="cw-reveal cw-gap">
-      <summary>核对结果</summary>
-      <div class="body">
-        <p>索引 17 的电量 <code>57</code> → <code>5A</code>（十进制 90）；索引 18 的累加和 <code>64</code> → <code>67</code>（90−87＝3）。三个坐标的 12 个字节原样不动，第一次解析输出「电量 90%」。</p>
-      </div>
-    </details>
-    <div class="cw-callout cw-gap">电量先保持在 0–100：Java 的 <code>byte</code> 打印出来是有符号数（<code>0x57</code> 也显示 87），别把显示方式和协议的取值范围混为一谈。做完把参数改回 87。</div>
-    </div>
-  </section>
-
-  <!-- 26 装进 UDP 数据报 -->
-  <section class="slide roomy" data-title="把同一帧装进 UDP 数据报" data-section="任务二 · 一条遥测帧">
-    <header class="cw-head tight">
-      <p class="kicker">机房实操 · 加一个运行参数</p>
-      <h2 class="h2">把同一帧装进 UDP 数据报</h2>
-    </header>
-    <div class="cw-body">
-    <div class="grid g2">
-      <div class="card client">
-        <div class="cw-role">发送端 · sendAndReceive() 里</div>
-<pre class="cw-snippet sm">sender.send(new DatagramPacket(
-    frame, frame.length, loopback, port));</pre>
-        <p class="dim">把 21 字节交给 UDP——和寄文字是<strong>同一个动作</strong>。</p>
-      </div>
-      <div class="card server">
-        <div class="cw-role">接收端 · 同一个方法里</div>
-<pre class="cw-snippet sm">receiver.receive(packet);
-return Arrays.copyOfRange(buffer, packet.getOffset(),
-    packet.getOffset() + packet.getLength());</pre>
-        <p class="dim">像收文字一样先取有效长度，取出字节后交给同一套解析。</p>
-      </div>
-    </div>
-    <div class="cw-ide cw-gap">
-      <div class="cw-ide-bar"><i></i><i></i><i></i><span>IDEA 示意 · 菜单「运行 → 编辑配置…」：「程序实参」里填 udp</span></div>
-      <div class="cw-ide-form">
-        <span>名称</span><div class="cw-ide-field"><code>TelemetryFrameLab</code></div>
-        <span>程序实参</span><div class="cw-ide-field"><code>udp</code><em>填一次即可；留空就直接在数组上做实验</em></div>
-        <div class="cw-ide-btns"><span>取消</span><span>应用</span><span class="on">确定</span></div>
-      </div>
-    </div>
-    <div class="cw-callout cw-gap">预期先出现 <code>UDP 收到：21 字节</code>，然后是与刚才完全相同的一组解析结果——帧在数据报里<strong>原封不动</strong>。数据报不关心内容是文字还是二进制。</div>
-    </div>
-  </section>
-
-  <!-- 27 同一进程的两个套接字 -->
-  <section class="slide roomy" data-title="同一进程里的两个套接字" data-section="任务二 · 一条遥测帧">
-    <header class="cw-head">
-      <p class="kicker">看清演示的边界</p>
-      <h2 class="h2">同一进程里的两个套接字</h2>
-    </header>
-    <div class="cw-body">
-    <div class="grid g2">
-      <div class="card">
-        <div class="cw-role">sendAndReceive() 做了什么</div>
-        <ol>
-          <li>receiver 绑定 <code>127.0.0.1:0</code>——端口填 0，由系统挑一个空闲的。</li>
-          <li>sender 向 <code>receiver.getLocalPort()</code> 寄出这 21 字节。</li>
-          <li><code>receiver.receive()</code> 取出排队的数据报，按 <code>getLength()</code> 截取有效部分返回。</li>
-        </ol>
-      </div>
-      <div class="card accent">
-        <div class="cw-role">它演示了什么、没演示什么</div>
-        <p>演示：一条帧可以完整装进数据报、原样取出，再通过同一套检查。</p>
-        <p class="dim">没演示：两台机器和真实网络——同一进程里两步就到，不会丢包。</p>
-      </div>
-    </div>
-    <div class="cw-callout cw-gap">真实的两端，就是第 7、8 页那样的两个独立程序。课程设计里，模拟设备和主机也是这样两个进程——中间才是真正的网络路径，丢包、延迟都从那里来。</div>
-    </div>
-  </section>
+  <section class="slide roomy" data-title="长度字节 0D 说的是多少？" data-section="任务二 · 一条遥测帧"><header class="cw-head tight"><p class="kicker">课堂检查</p><h2 class="h2">长度字节 0D 说的是多少？</h2></header><div class="cw-body"><div class="card cw-quiz" data-quiz data-answer="1" data-explanation="0D 是 13，表示载荷长度；本例约定一份数据报承载一条 21 字节的帧。" data-hint="数一数：三个坐标和电量一共占几字节？"><p class="cw-q">索引 4 的载荷长度 <code>0D</code> 说的是多少？</p><label><input type="radio" name="udp-frame-length" value="0"> 整个 UDP 数据报为 13 字节。</label><label><input type="radio" name="udp-frame-length" value="1"> 载荷为 13 字节，本例整帧为 21 字节。</label><button type="button" class="cw-btn ghost" data-check>检查答案</button><p class="cw-result" aria-live="polite"></p></div></div></section>
 
   <!-- 28 走向下一讲 -->
   <section class="slide roomy" data-title="收到整包之后，边界就完事了吗？" data-section="任务二 · 一条遥测帧">
@@ -1927,10 +1831,10 @@ return Arrays.copyOfRange(buffer, packet.getOffset(),
       <h2 class="h2">写了两次，对方一定收到两份数据报吗？</h2>
     </header>
     <div class="cw-body">
-    <div class="card cw-quiz" data-quiz data-answer="1" data-explanation="UDP 不保证送达与顺序；它保证的是交付的每一份数据报都完整、边界清楚。要可靠，就得应用自己加回执和重发。" data-hint="再想一想：丢包模拟和“只发一包”实验里，UDP 分别没保证什么、保证了什么？">
+    <div class="card cw-quiz" data-quiz data-answer="1" data-explanation="UDP 不保证送达与顺序；数据报有明确边界；接收缓冲区太小时，超出的数据会被截断。要可靠，就得应用自己加回执和重发。" data-hint="再想一想：丢包模拟和“只发一包”实验里，UDP 分别没保证什么、保证了什么？">
       <p class="cw-q">用今天的眼光判断下面哪一句是对的。</p>
       <label><input type="radio" name="udp-boundary" value="0"> 一定：UDP 保留每次 send 的边界，所以两封都会到。</label>
-      <label><input type="radio" name="udp-boundary" value="1"> 不一定到齐：可能丢、可能乱序；但每次 receive() 交出的都是完整的一份数据报。</label>
+      <label><input type="radio" name="udp-boundary" value="1"> 不一定到齐：可能丢、可能乱序；接收缓冲区足够大时，一次 receive() 交付一份数据报。</label>
       <button type="button" class="cw-btn ghost" data-check>检查答案</button>
       <p class="cw-result" aria-live="polite"></p>
     </div>
@@ -1951,8 +1855,8 @@ return Arrays.copyOfRange(buffer, packet.getOffset(),
         <li><span class="cw-b"></span><span>修改发送的消息，先预测两包长度，再重跑两端验证。</span><span class="cw-tag">任务一</span></li>
         <li><span class="cw-b"></span><span>只发一包复现超时，说出接收端停在哪一行、发送端为什么毫无感知。</span><span class="cw-tag">receive() · 30 秒</span></li>
         <li><span class="cw-b"></span><span>数出 21 字节帧的 2+1+1+1+13+1+2，说清长度字节 0D 数的是哪一段。</span><span class="cw-tag">任务二</span></li>
-        <li><span class="cw-b"></span><span>预测电量 87→90 后索引 17、18 的变化，运行 TelemetryFrameLab 核对。</span><span class="cw-tag">任务二</span></li>
-        <li><span class="cw-b"></span><span>举出一加一减骗过累加和的例子，说出 CRC 凭什么能发现。</span><span class="cw-tag">校验</span></li>
+        <li><span class="cw-b"></span><span>预测电量 87→90 后索引 17、18 的变化，分别运行遥测发送端和接收端核对。</span><span class="cw-tag">任务二</span></li>
+        <li><span class="cw-b"></span><span>举出一加一减骗过累加和的例子，说明校验通过不等于数据一定正确。</span><span class="cw-tag">校验</span></li>
       </ul>
     </div>
     <div class="cw-callout cw-gap">回到开头：还是那句 hello java——这次没有连接，<strong>每一份数据报自己走完全程</strong>；最后还把三个坐标拼成了一条能检错、能解析的遥测帧。下一讲，让它游进 TCP 的字节流。</div>
@@ -3728,71 +3632,37 @@ return Arrays.copyOfRange(buffer, packet.getOffset(),
       const last = cells.map((c) => c.classList.contains(`f-${id}`)).lastIndexOf(true);
       return [first, last];
     };
-    $$('[data-f]', node).forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.f;
-        const f = FRAME_FIELDS.find((x) => x.id === id);
-        $$('[data-f]', node).forEach((b) => { const on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-        cells.forEach((c) => c.classList.toggle('lit', c.classList.contains(`f-${id}`)));
-        const [a, z] = rangeOf(id);
-        detail.innerHTML = `<b>${f.name}</b> · 索引 ${a}${z > a ? '–' + z : ''} · ${f.detail}`;
-      });
-    });
-  });
-
-  /* ------------------------------------------------------------------
-   * 校验盲区演示：同一条帧的三种状态，对照累加和与 CRC 的判定。
-   * 数字来自 TelemetryFrameLab 的真实运行：2F7C / 3F5D / D710。
-   * ------------------------------------------------------------------ */
-  const FRAME_BYTES = ['EB', '90', '01', '01', '0D', '3F', 'C0', '00', '00', 'C0', '00', '00', '00', '3F', '00', '00', '00', '57', '64', '0D', '0A'];
-  const CS_STATES = [
-    {
-      chg: {}, sum: '0x64', sumOk: true, sumNote: '与第 18 字节一致', crc: '2F7C', crcDiff: false,
-      note: '原帧：索引 2–17 无符号求和＝612（0x264），低 8 位 0x64，校验通过；CRC 记下基准 2F7C。',
-    },
-    {
-      chg: { 17: ['56', '−1'] }, sum: '0x63', sumOk: false, sumNote: '≠ 0x64，拒绝这条帧', crc: '3F5D', crcDiff: true,
-      note: '电量 57→56：和变 0x63，累加和立刻发现；CRC 也从 2F7C 变成 3F5D——两个都抓得住。',
-    },
-    {
-      chg: { 2: ['02', '+1'], 17: ['56', '−1'] }, sum: '0x64', sumOk: true, sumNote: '回到 0x64，通过（盲区）', crc: 'D710', crcDiff: true,
-      note: '编号 +1、电量 −1 相互抵消：累加和放行；但 CRC 变成 D710 ≠ 2F7C，一加一减被抓住。',
-    },
-  ];
-
-  $$('[data-checksim]').forEach((node) => {
-    const strip = $('[data-cs-cells]', node);
-    const sumBox = $('[data-cs-sum]', node);
-    const crcBox = $('[data-cs-crc]', node);
-    const note = $('[data-cs-note]', node);
-    if (!strip || !sumBox || !crcBox || !note) return;
-    FRAME_BYTES.forEach((b, i) => {
-      const cell = document.createElement('span');
-      cell.className = 'cw-fcell cs';
-      cell.innerHTML = `<b>${b}</b><i>${i}</i>`;
-      strip.appendChild(cell);
-    });
-    const cells = $$('.cw-fcell', strip);
-    const render = (k) => {
-      const st = CS_STATES[k];
-      cells.forEach((c, i) => {
-        const chg = st.chg[i];
-        c.classList.toggle('chg', !!chg);
-        c.innerHTML = `<b>${chg ? chg[0] : FRAME_BYTES[i]}</b><i>${i}${chg ? `<em>${chg[1]}</em>` : ''}</i>`;
-      });
-      sumBox.className = `card ${st.sumOk ? '' : 'bad'}`;
-      sumBox.innerHTML = `<div class="cw-role">累加和 · 重新计算索引 2–17</div>
-        <p class="cw-cs-line">求和取低 8 位：<code>${st.sum}</code>　<span class="${st.sumOk ? 'cw-ok' : 'cw-no'}">${st.sumOk ? '✓ ' : '✗ '}</span>${st.sumNote}</p>`;
-      crcBox.className = `card ${st.crcDiff ? 'accent' : ''}`;
-      crcBox.innerHTML = `<div class="cw-role">CRC-16 对照 · 基准 2F7C</div>
-        <p class="cw-cs-line">本条帧：<code>${st.crc}</code>　<span class="${st.crcDiff ? 'cw-no' : 'cw-ok'}">${st.crcDiff ? '✗' : '✓'}</span> ${st.crcDiff ? '与基准不同，改动能被发现' : '与基准相同'}</p>`;
-      note.innerHTML = st.note;
-      $$('[data-cs]', node).forEach((b, i) => { const on = i === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    const explanations = {
+      head: ['它在哪里？', '索引 0–1，共 2 字节：<code>EB 90</code>。', '它做什么？', '双方约定的起始标记，帮助识别一条帧从哪里开始。'],
+      id: ['它在哪里？', '索引 2，共 1 字节：<code>01</code>。', '它做什么？', '标明这条数据来自哪台设备；这里是 1 号设备。'],
+      cmd: ['它在哪里？', '索引 3，共 1 字节：<code>01</code>。', '它做什么？', '告诉接收方如何理解后面的数据；本协议中 01 表示坐标和电量遥测。'],
+      len: ['它在哪里？', '索引 4，共 1 字节：<code>0D</code>。', '它做什么？', '表示载荷有多长：十六进制 0D 等于十进制 13，只计算载荷本身。'],
+      pay: ['它在哪里？', '索引 5–17，共 13 字节。', '它包含什么？', 'x：5–8 → 1.5；y：9–12 → −2.0；z：13–16 → 0.5（各 4 字节，大端 float）。<br>电量：17 → <code>57</code>，即十进制 87（87%）。'],
+      sum: ['它在哪里？', '索引 18，共 1 字节：<code>64</code>。', '它做什么？', '将索引 2–17 按无符号字节相加，取低 8 位。接收方重算并比较，用于发现部分传输错误。'],
+      tail: ['它在哪里？', '索引 19–20，共 2 字节：<code>0D 0A</code>。', '它做什么？', '双方约定的结束标记。载荷也可能包含相同字节，因此不能单靠它判断帧结束。']
     };
-    $$('[data-cs]', node).forEach((btn) => {
-      btn.addEventListener('click', () => render(Number(btn.dataset.cs)));
-    });
-    render(0);
+    const buttons = $$('[data-f]', node);
+    const prev = $('[data-frame-prev]', node);
+    const next = $('[data-frame-next]', node);
+    const progress = $('[data-frame-progress]', node);
+    let current = 0;
+    const select = (index) => {
+      current = Math.max(0, Math.min(index, buttons.length - 1));
+      const btn = buttons[current];
+      const id = btn.dataset.f;
+      const f = FRAME_FIELDS.find((item) => item.id === id);
+      buttons.forEach((b) => b.setAttribute('aria-pressed', b === btn));
+      cells.forEach((c) => c.classList.toggle('lit', c.classList.contains(`f-${id}`)));
+      const lines = explanations[id];
+      detail.innerHTML = `<h3 class="cw-frame-title">${f.name}</h3><p><b>${lines[0]}</b> ${lines[1]}</p><p><b>${lines[2]}</b> ${lines[3]}</p>`;
+      prev.disabled = current === 0;
+      next.disabled = current === buttons.length - 1;
+      progress.textContent = `${current + 1} / ${buttons.length}`;
+    };
+    buttons.forEach((btn, index) => btn.addEventListener('click', () => select(index)));
+    prev.addEventListener('click', () => select(current - 1));
+    next.addEventListener('click', () => select(current + 1));
+    select(0);
   });
 
   /* ------------------------------------------------------------------
