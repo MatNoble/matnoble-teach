@@ -141,17 +141,17 @@ const CDN_BASE = '/pdf/linear_algebra/2026-fall'
     <tr>
       <td class="chap-num">4.1</td>
       <td class="chap-title">向量组及其线性相关性（向量表示、向量等价、向量组线性相关与线性无关的判别）</td>
-      <td class="download-cell"><span class="btn-lock">待更新 🔒</span></td>
+      <td class="download-cell"><a :href="CDN_BASE + '/4-1_Linear_Combination_and_Independence.pdf'" target="_blank" rel="noopener" class="btn-dl">PDF 📂</a></td>
     </tr>
     <tr>
       <td class="chap-num">4.2</td>
       <td class="chap-title">向量组的秩与极大无关组（向量组的秩定义、极大线性无关组求法及向量由极大无关组表示）</td>
-      <td class="download-cell"><span class="btn-lock">待更新 🔒</span></td>
+      <td class="download-cell"><a :href="CDN_BASE + '/4-2_Rank_of_Vector_Set.pdf'" target="_blank" rel="noopener" class="btn-dl">PDF 📂</a></td>
     </tr>
     <tr>
       <td class="chap-num">4.3</td>
       <td class="chap-title">线性方程组解的结构与基础解系（齐次与非齐次方程组解的性质与结构、基础解系与通解求解）</td>
-      <td class="download-cell"><span class="btn-lock">待更新 🔒</span></td>
+      <td class="download-cell"><a :href="CDN_BASE + '/4-3_Linear_System_Solution_Structure.pdf'" target="_blank" rel="noopener" class="btn-dl">PDF 📂</a></td>
     </tr>
   </tbody>
 </table>
