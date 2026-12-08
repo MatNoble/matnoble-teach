@@ -39,15 +39,15 @@ const part3Lectures = [
   { chap: '3.2', topic: '网络编程基础与 TCP Socket 通信', lesson: 'lec16' },
   { chap: '3.3', topic: 'UDP 数据报通信与自定义二进制帧结构', lesson: 'lec17' },
   { chap: '3.4', topic: 'UDP 遥测的连续接收与逐包处理', lesson: 'lec18' },
-  { chap: '3.5', topic: '多线程基础与并发任务处理' },
-  { chap: '3.6', topic: '线程安全、并发锁与阻塞队列' }
+  { chap: '3.5', topic: '多设备遥测与 Map 最新状态', lesson: 'lec19' },
+  { chap: '3.6', topic: '线程与阻塞队列：接收和处理的交接', lesson: 'lec20' },
+  { chap: '3.7', topic: '心跳、设备超时与状态恢复', lesson: 'lec21' }
 ]
 
 const part4Lectures = [
-  { chap: '4.1', topic: '异常处理、健壮性设计与日志系统' },
-  { chap: '4.2', topic: '物联网通信网关综合系统集成' },
-  { chap: '4.3', topic: '课程大作业联合调试、性能排查与测试验证' },
-  { chap: '4.4', topic: '课程全景知识图谱总结与大作业答辩' }
+  { chap: '4.1', topic: '遥测告警、CSV 保存与轨迹核对', lesson: 'lec22' },
+  { chap: '4.2', topic: '多设备遥测系统整合与联调', lesson: 'lec23' },
+  { chap: '4.3', topic: '面向对象实践与课程设计成果整理', lesson: 'lec24' }
 ]
 </script>
 
@@ -143,10 +143,12 @@ const part4Lectures = [
     <tr v-for="item in part4Lectures" :key="item.chap">
       <td class="chap-num">{{ item.chap }}</td>
       <td class="chap-title">{{ item.topic }}</td>
-      <td class="download-cell"><span class="btn-lock">待更新 🔒</span></td>
+      <td class="download-cell"><template v-if="item.lesson"><a :href="'/courseware/java/2026-fall/' + item.lesson + '/index.html'" target="_blank" rel="noopener" class="btn-dl">在线课件</a> <a :href="'/courseware/java/2026-fall/' + item.lesson + '/index.html'" :download="'java-2026-fall-' + item.lesson + '.html'" class="btn-dl">离线下载</a></template><span v-else class="btn-lock">待更新 🔒</span></td>
     </tr>
   </tbody>
 </table>
+
+第 22、23 讲使用的<a href="/courseware/java/2026-fall/lec22/trajectory.html" target="_blank" rel="noopener">轨迹核对页</a>可<a href="/courseware/java/2026-fall/lec22/trajectory.html" download="trajectory.html">单独下载</a>。离线使用时，请直接打开下载的轨迹页面并导入 CSV；课件内的相对链接需要保留原有目录结构。
 
 ---
 
