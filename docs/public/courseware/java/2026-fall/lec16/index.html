@@ -3210,11 +3210,18 @@ public class TcpBytesClient {
    * 页眉：显示当前页所在的板块；封面不显示页眉。
    * ------------------------------------------------------------------ */
   const sectionLabel = $('#cw-section');
+  const brandLabel = document.querySelector('.deck-header > span:not(.now)');
   const syncChrome = () => {
     const current = activeSlide();
     if (!current) return;
     deck.classList.toggle('no-chrome', current.hasAttribute('data-chrome'));
-    if (sectionLabel) sectionLabel.textContent = current.getAttribute('data-section') || '';
+    if (!sectionLabel) return;
+    const text = (current.getAttribute('data-section') || '').trim();
+    /* 与本页 kicker 或右上角课程标签重复时留空，避免左上角出现两行相同文字 */
+    const kicker = current.querySelector('.kicker');
+    const repeated = (kicker && kicker.textContent.trim() === text)
+      || (brandLabel && text && brandLabel.textContent.includes(text));
+    sectionLabel.textContent = repeated ? '' : text;
   };
   const chromeObserver = new MutationObserver(syncChrome);
   slides.forEach((s) => chromeObserver.observe(s, { attributes: true, attributeFilter: ['class'] }));

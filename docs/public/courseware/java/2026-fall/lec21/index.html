@@ -899,36 +899,45 @@ h1.title,h2.title,.h1,.h2{font-weight:600}
 Device：last（最近有效消息时间） + online（是否在线）</pre><p>每台设备有自己的时间，设备 2 的心跳不能替设备 1 刷新。</p></div></div></section>
 <section class="slide roomy" data-title="按时间推进，预测状态" data-section="预测与观察"><header class="cw-head tight"><p class="kicker">预测与观察</p><h2 class="h2">按时间推进，预测状态</h2></header><div class="cw-body"><div class="card" data-demo><p>操作演示 · 此处是模拟，实际结果以 Java 程序为准</p><pre class="cw-snippet" data-demo-output></pre><button class="cw-btn sm" data-demo-back>上一步</button> <button class="cw-btn sm" data-demo-next>下一步</button> <button class="cw-btn sm" data-demo-reset>重置</button> <span data-demo-count></span><script type="application/json">["t=0：设备 1 遥测、设备 2 心跳；两台在线", "t=2：设备 1 坏帧；拒绝，不更新时间", "t=2：设备 2 有效心跳，刷新设备 2", "t=3：巡检；设备 1 已满 3 秒，标记超时", "t=4：设备 1 有效心跳；设备 1 恢复在线"]</script></div><p>模拟使用虚拟时钟；超时阈值为 3 秒，达到阈值即超时。</p></div></section>
 <section class="slide roomy" data-title="画出状态转移" data-section="建立模型"><header class="cw-head tight"><p class="kicker">建立模型</p><h2 class="h2">画出状态转移</h2></header><div class="cw-body"><div class="card"><div class="cw-visual"><div class="cw-visual-box"><small>尚未收到</small><strong>未发现</strong></div><span class="cw-visual-arrow">→</span><div class="cw-visual-box active"><small>收到有效消息</small><strong>在线</strong></div><span class="cw-visual-arrow">→</span><div class="cw-visual-box waiting"><small>无活动 ≥ 3 秒</small><strong>超时</strong></div></div><p>超时后收到有效消息 → 恢复在线。</p><p>坏帧不触发这些转移。超时不是永久删除，保留记录才能识别恢复。</p></div></div></section>
-<section class="slide roomy" data-title="在 IDEA 中准备并运行" data-section="真实实验 · IDEA"><header class="cw-head tight"><p class="kicker">机房实操 · IDEA · JDK 21</p><h2 class="h2">在 IDEA 中准备并运行</h2></header><div class="cw-body"><div class="card"><p>在同一 IDEA 项目的同一源码目录中准备 <code>UdpDeviceMapLab.java 和 ActivityLab.java</code>；项目 SDK 选择 JDK 21。</p><p>在类 <code>ActivityLab</code> 的 main 左侧点绿色运行按钮，生成运行配置；打开「运行 → 编辑配置」，复制成两个独立配置：</p><div class="grid g2"><div class="card server"><h3>接收配置</h3><p>主类：<code>ActivityLab</code><br>程序实参：<code>receive</code></p></div><div class="card client"><h3>发送配置</h3><p>主类：<code>ActivityLab</code><br>程序实参：<code>send</code></p></div></div><p>另建第三个配置，程序实参填 <code>simulate</code>，用于先运行可控时钟实验。</p><p>先选接收配置运行，看到等待提示后，立即选发送配置运行；在运行窗口切换两个标签查看输出。若首次运行未设置实参而显示用法提示，设置后重新运行即可。</p></div></div></section>
-<section class="slide roomy" data-title="备用命令：运行可控时钟实验" data-section="真实实验"><header class="cw-head tight"><p class="kicker">真实实验</p><h2 class="h2">备用命令：运行可控时钟实验</h2></header><div class="cw-body"><div class="card"><p>JDK 21，在 <code>code/lec21</code> 执行：</p><pre class="cw-snippet">javac -encoding UTF-8 -d out UdpDeviceMapLab.java ActivityLab.java
-java -cp out ActivityLab simulate</pre><p>这是确定性时间模拟：检查坏帧拒绝、设备 1 超时、设备 2 心跳以及设备 1 恢复。无需等待真实 4 秒。</p></div></div></section>
-<section class="slide roomy" data-title="再用真实 UDP 和单调时钟" data-section="真实实验"><header class="cw-head tight"><p class="kicker">真实实验</p><h2 class="h2">再用真实 UDP 和单调时钟</h2></header><div class="cw-body"><div class="grid g2"><div class="card"><h3>IDEA 双端运行</h3><p>端口 16028。启动 receive，看到监听提示后启动 send。发送端约每 1.2 秒发送一个样本。先观察设备 1 超时，再找恢复在线的日志。</p></div><div class="card"><h3>三只钟，各自管什么？</h3><pre class="cw-snippet">约 10 秒：整场接收实验结束
+<section class="slide roomy" data-title="在 IDEA 中准备并运行" data-section="真实实验 · IDEA"><header class="cw-head tight"><p class="kicker">机房实操 · IDEA · JDK 21</p><h2 class="h2">在 IDEA 中准备并运行</h2></header><div class="cw-body"><div class="card"><p>在同一 IDEA 项目的同一源码目录中准备 <code>UdpDeviceMapReceiver.java、UdpDeviceMapSender.java、ActivityReceiver.java 和 ActivitySender.java</code> 四个文件；项目 SDK 选择 JDK 21。接收与发送是两个独立的类。</p><p>分别在 <code>ActivityReceiver</code> 和 <code>ActivitySender</code> 的 main 左侧点绿色运行按钮，各生成一个运行配置：</p><div class="grid g2"><div class="card server"><h3>接收配置</h3><p>主类：<code>ActivityReceiver</code><br>程序实参：留空，直接监听</p></div><div class="card client"><h3>发送配置</h3><p>主类：<code>ActivitySender</code><br>程序实参：留空，直接发送</p></div></div><p>再把接收配置复制成第三个配置，程序实参填 <code>simulate</code>，用于先运行不联网的可控时钟实验。</p><p>先运行 simulate 配置；随后运行接收配置，看到监听提示后，立即运行发送配置；在运行窗口切换两个标签查看输出。</p></div></div></section>
+<section class="slide roomy" data-title="备用命令：运行可控时钟实验" data-section="真实实验"><header class="cw-head tight"><p class="kicker">真实实验</p><h2 class="h2">备用命令：运行可控时钟实验</h2></header><div class="cw-body"><div class="card"><p>JDK 21，在 <code>code/lec21</code> 执行：</p><pre class="cw-snippet">javac -encoding UTF-8 -d out UdpDeviceMapReceiver.java UdpDeviceMapSender.java \
+      ActivityReceiver.java ActivitySender.java
+java -cp out ActivityReceiver simulate</pre><p>这是确定性时间模拟：检查坏帧拒绝、设备 1 超时、设备 2 心跳以及设备 1 恢复。无需等待真实 4 秒。</p></div></div></section>
+<section class="slide roomy" data-title="再用真实 UDP 和单调时钟" data-section="真实实验"><header class="cw-head tight"><p class="kicker">真实实验</p><h2 class="h2">再用真实 UDP 和单调时钟</h2></header><div class="cw-body"><div class="grid g2"><div class="card"><h3>IDEA 双端运行</h3><p>端口 16028。先启动接收端，看到监听提示后启动发送端。发送端约每 1.2 秒发送一个样本。先观察设备 1 超时，再找恢复在线的日志。</p></div><div class="card"><h3>三只钟，各自管什么？</h3><pre class="cw-snippet">约 10 秒：整场接收实验结束
 0.5 秒：空闲时醒来做一次巡检
 3 秒：某台设备距上次有效活动</pre><p>设备 2 的有效消息只刷新自己的时间。</p></div></div></div></section>
-<section class="slide roomy" data-title="完整程序：状态与巡检" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">完整程序：状态与巡检</h2></header><div class="cw-body"><div class="cw-codegrid"><div class="card cw-code" style="--code-max:570px"><div class="cw-code-head"><strong>ActivityLab.java</strong><button type="button" class="cw-btn sm" data-copy="ActivityLab.java">复制完整代码</button></div><div class="cw-code-scroll" tabindex="0" data-scroll aria-label="完整源码，可滚动"><pre class="cw-src" id="ActivityLab.java">import java.net.DatagramPacket;
+<section class="slide roomy" data-title="接收端完整程序：状态与巡检" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">接收端完整程序：状态与巡检</h2></header><div class="cw-body"><div class="cw-codegrid"><div class="card cw-code" style="--code-max:570px"><div class="cw-code-head"><strong>ActivityReceiver.java</strong><button type="button" class="cw-btn sm" data-copy="ActivityReceiver.java">复制完整代码</button></div><div class="cw-code-scroll" tabindex="0" data-scroll aria-label="完整源码，可滚动"><pre class="cw-src" id="ActivityReceiver.java">import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.net.InetAddress;
 import java.net.SocketTimeoutException;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** 第 21 讲：合法遥测或心跳刷新活动时间；巡检超时和恢复。 */
-public class ActivityLab {
+/** 第 21 讲接收端：合法遥测或心跳刷新活动时间；巡检超时和恢复。 */
+public class ActivityReceiver {
     static final long TIMEOUT_NS = 3_000_000_000L;
-    record Message(int id, boolean heartbeat, UdpDeviceMapLab.Reading reading) {}
+
+    /** 一条通过检查的消息：遥测或心跳。 */
+    static class Message {
+        final int id;
+        final boolean heartbeat;
+        final UdpDeviceMapReceiver.Reading reading;
+        Message(int id, boolean heartbeat, UdpDeviceMapReceiver.Reading reading) {
+            this.id = id; this.heartbeat = heartbeat; this.reading = reading;
+        }
+    }
     static class Device { long last; boolean online; Device(long t) { last=t; online=true; } }
     static class Monitor {
         final Map&lt;Integer, Device&gt; devices = new TreeMap&lt;&gt;();
         void accept(byte[] bytes, long now) {
-            Message m = parse(bytes);
+            acceptParsed(parse(bytes), now);
+        }
+        void acceptParsed(Message m, long now) {
             if (m == null) { System.out.println("拒绝坏帧；不刷新活动时间"); return; }
-            Device d = devices.get(m.id());
-            if (d == null) { d = new Device(now); devices.put(m.id(), d); System.out.println("发现设备 " + m.id()); }
-            else { if (!d.online) System.out.println("设备 " + m.id() + " 恢复在线"); d.last = now; d.online = true; }
-            if (m.heartbeat()) System.out.println("心跳：设备 " + m.id());
-            else System.out.println("遥测：设备 " + m.id() + " 电量 " + m.reading().battery());
+            Device d = devices.get(m.id);
+            if (d == null) { d = new Device(now); devices.put(m.id, d); System.out.println("发现设备 " + m.id); }
+            else { if (!d.online) System.out.println("设备 " + m.id + " 恢复在线"); d.last = now; d.online = true; }
+            if (m.heartbeat) System.out.println("心跳：设备 " + m.id);
+            else System.out.println("遥测：设备 " + m.id + " 电量 " + m.reading.battery);
         }
         void sweep(long now) {
             for (var entry : devices.entrySet()) {
@@ -941,8 +950,8 @@ public class ActivityLab {
     }
     static Message parse(byte[] b) {
         if (b.length == 21) {
-            var r = UdpDeviceMapLab.parse(new DatagramPacket(b, b.length));
-            return r == null ? null : new Message(r.id(), false, r);
+            var r = UdpDeviceMapReceiver.parse(new DatagramPacket(b, b.length));
+            return r == null ? null : new Message(r.id, false, r);
         }
         if (b.length != 9 || (b[0]&amp;255)!=0xeb || (b[1]&amp;255)!=0x90
                 || (b[2]&amp;255)==0 || (b[2]&amp;255)==255 || b[3]!=3 || b[4]!=1
@@ -950,92 +959,97 @@ public class ActivityLab {
         int sum = 0; for (int i=2; i&lt;=5; i++) sum += b[i]&amp;255;
         return (sum&amp;255)!=(b[6]&amp;255) ? null : new Message(b[2]&amp;255, true, null);
     }
+    public static void main(String[] args) throws Exception {
+        boolean simulate = args.length == 1 &amp;&amp; args[0].equals("simulate"); // 可选：不联网的可控时钟演示
+        if (simulate) {
+            Monitor m = new Monitor();
+            m.accept(UdpDeviceMapSender.frame(1,87), 0);
+            m.accept(ActivitySender.heartbeat(2), 0);
+            byte[] bad = ActivitySender.heartbeat(1); bad[6]++;
+            m.accept(bad, 2_000_000_000L);
+            m.accept(ActivitySender.heartbeat(2), 2_000_000_000L);
+            m.sweep(3_000_000_000L);
+            m.accept(ActivitySender.heartbeat(1), 4_000_000_000L);
+            return;
+        }
+        Monitor m = new Monitor();
+        try (DatagramSocket s = new DatagramSocket(UdpDeviceMapReceiver.PORT)) {
+            s.setSoTimeout(500); long end = System.nanoTime() + 10_000_000_000L;
+            System.out.println("监听 10 秒，端口 " + UdpDeviceMapReceiver.PORT);
+            while (System.nanoTime() &lt; end) {
+                byte[] buf = new byte[256]; DatagramPacket p = new DatagramPacket(buf,buf.length);
+                try { s.receive(p); m.accept(java.util.Arrays.copyOfRange(buf,p.getOffset(),p.getOffset()+p.getLength()), System.nanoTime()); }
+                catch (SocketTimeoutException ignored) { }
+                m.sweep(System.nanoTime());
+            }
+        }
+    }
+}</pre></div></div><aside class="cw-code-side"><div class="card"><h3>关注 4 处</h3><p>parse 区分命令；accept 处理有效消息；sweep 检查每台设备；main 不带参数即真实接收，可选 simulate 实参。</p><p>此文件需要同目录的 UdpDeviceMapReceiver.java、UdpDeviceMapSender.java 和 ActivitySender.java。</p></div></aside></div></div></section><section class="slide roomy" data-title="发送端：遥测与心跳交替" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">发送端：遥测与心跳交替</h2></header><div class="cw-body"><div class="cw-codegrid"><div class="card cw-code" style="--code-max:570px"><div class="cw-code-head"><strong>ActivitySender.java</strong><button type="button" class="cw-btn sm" data-copy="ActivitySender.java">复制完整代码</button></div><div class="cw-code-scroll" tabindex="0" data-scroll aria-label="完整源码，可滚动"><pre class="cw-src" id="ActivitySender.java">import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
+
+/** 第 21 讲发送端：遥测与心跳交替发送，配合接收端观察超时和恢复；不保存设备状态。 */
+public class ActivitySender {
+    public static void main(String[] args) throws Exception {
+        try (DatagramSocket s = new DatagramSocket()) {
+            byte[][] samples={UdpDeviceMapSender.frame(1,87), heartbeat(2), heartbeat(2), heartbeat(2), heartbeat(1)};
+            for (byte[] b : samples) {
+                s.send(new DatagramPacket(b,b.length,InetAddress.getByName("127.0.0.1"),UdpDeviceMapSender.PORT));
+                System.out.println("已发送设备 " + (b[2]&amp;255) + " 命令 " + b[3]);
+                Thread.sleep(1200);
+            }
+        }
+    }
+
     static byte[] heartbeat(int id) {
         return new byte[]{(byte)0xeb,(byte)0x90,(byte)id,3,1,0,(byte)(id+4),13,10};
     }
-    public static void main(String[] args) throws Exception {
-        if (args.length != 1 || !(args[0].equals("simulate") || args[0].equals("receive") || args[0].equals("send"))) {
-            System.out.println("用法：java ActivityLab simulate | receive | send"); return;
-        }
-        if (args[0].equals("simulate")) {
-            Monitor m = new Monitor();
-            m.accept(UdpDeviceMapLab.frame(1,87), 0);
-            m.accept(heartbeat(2), 0);
-            byte[] bad = heartbeat(1); bad[6]++;
-            m.accept(bad, 2_000_000_000L);
-            m.accept(heartbeat(2), 2_000_000_000L);
-            m.sweep(3_000_000_000L);
-            m.accept(heartbeat(1), 4_000_000_000L);
-            return;
-        }
-        if (args[0].equals("send")) {
-            try (DatagramSocket s = new DatagramSocket()) {
-                byte[][] samples={UdpDeviceMapLab.frame(1,87), heartbeat(2), heartbeat(2), heartbeat(2), heartbeat(1)};
-                for (byte[] b : samples) {
-                    s.send(new DatagramPacket(b,b.length,InetAddress.getByName("127.0.0.1"),UdpDeviceMapLab.PORT));
-                    System.out.println("已发送设备 " + (b[2]&amp;255) + " 命令 " + b[3]);
-                    Thread.sleep(1200);
-                }
-            }
-        } else {
-            Monitor m = new Monitor();
-            try (DatagramSocket s = new DatagramSocket(UdpDeviceMapLab.PORT)) {
-                s.setSoTimeout(500); long end = System.nanoTime() + 10_000_000_000L;
-                System.out.println("监听 10 秒，端口 " + UdpDeviceMapLab.PORT);
-                while (System.nanoTime() &lt; end) {
-                    byte[] buf = new byte[256]; DatagramPacket p = new DatagramPacket(buf,buf.length);
-                    try { s.receive(p); m.accept(java.util.Arrays.copyOfRange(buf,p.getOffset(),p.getOffset()+p.getLength()), System.nanoTime()); }
-                    catch (SocketTimeoutException ignored) { }
-                    m.sweep(System.nanoTime());
-                }
-            }
-        }
-    }
-}</pre></div></div><aside class="cw-code-side"><div class="card"><h3>关注 4 处</h3><p>parse 区分命令；accept 处理有效消息；sweep 检查每台设备；main 支持 simulate、receive、send。</p><p>与 UdpDeviceMapLab.java 一起编译。</p></div></aside></div></div></section>
-<section class="slide roomy" data-title="复用第 19 讲的遥测解析" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">复用第 19 讲的遥测解析</h2></header><div class="cw-body"><div class="cw-codegrid"><div class="card cw-code" style="--code-max:570px"><div class="cw-code-head"><strong>UdpDeviceMapLab.java</strong><button type="button" class="cw-btn sm" data-copy="UdpDeviceMapLab.java">复制完整代码</button></div><div class="cw-code-scroll" tabindex="0" data-scroll aria-label="完整源码，可滚动"><pre class="cw-src" id="UdpDeviceMapLab.java">import java.net.DatagramPacket;
+}</pre></div></div><aside class="cw-code-side"><div class="card"><h3>关注 2 处</h3><p>样本依次是设备 1 遥测、设备 2 心跳三连、设备 1 心跳，间隔 1.2 秒；heartbeat 方法在这里构造 9 字节心跳帧。</p><p>发送方只管发消息，不保存活动状态；超时判断全部在接收端。</p></div></aside></div></div></section>
+<section class="slide roomy" data-title="复用第 19 讲的帧与解析" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">复用第 19 讲的帧与解析</h2></header><div class="cw-body"><div class="cw-codegrid"><div class="card cw-code" style="--code-max:570px"><div class="cw-code-head"><strong>UdpDeviceMapReceiver.java</strong><button type="button" class="cw-btn sm" data-copy="UdpDeviceMapReceiver.java">复制完整代码</button></div><div class="cw-code-scroll" tabindex="0" data-scroll aria-label="完整源码，可滚动"><pre class="cw-src" id="UdpDeviceMapReceiver.java">import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.net.InetAddress;
 import java.net.SocketTimeoutException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** 第 19 讲：两台设备发送遥测，接收端按 ID 保存最新数据。 */
-public class UdpDeviceMapLab {
+/** 第 19 讲接收端：两台设备发送遥测，按 ID 保存每台最新记录。 */
+public class UdpDeviceMapReceiver {
     static final int PORT = 16028;
-    record Reading(int id, float x, float y, float z, int battery) {}
+
+    /** 一条通过检查的遥测记录：字段在构造时一次填好，之后只读。 */
+    static class Reading {
+        final int id;
+        final float x, y, z;
+        final int battery;
+        Reading(int id, float x, float y, float z, int battery) {
+            this.id = id; this.x = x; this.y = y; this.z = z; this.battery = battery;
+        }
+    }
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 1 || !(args[0].equals("receive") || args[0].equals("send"))) {
-            System.out.println("用法：java UdpDeviceMapLab receive | send");
-            return;
-        }
-        if (args[0].equals("send")) send(); else receive();
-    }
-
-    static void send() throws Exception {
-        try (DatagramSocket socket = new DatagramSocket()) {
-            for (int[] sample : new int[][]{ {1, 87}, {2, 70}, {1, 85}, {2, 68} }) {
-                byte[] data = frame(sample[0], sample[1]);
-                socket.send(new DatagramPacket(data, data.length,
-                        InetAddress.getByName("127.0.0.1"), PORT));
-                System.out.printf("发送设备 %d，电量 %d%%%n", sample[0], sample[1]);
-                Thread.sleep(300);
+        Map&lt;Integer, Reading&gt; latest = new TreeMap&lt;&gt;();
+        try (DatagramSocket socket = new DatagramSocket(PORT)) {
+            socket.setSoTimeout(10000);
+            System.out.println("等待四包，端口 " + PORT);
+            for (int i = 0; i &lt; 4; i++) {
+                byte[] data = new byte[256];
+                DatagramPacket packet = new DatagramPacket(data, data.length);
+                try { socket.receive(packet); }
+                catch (SocketTimeoutException e) {
+                    System.out.println("等待超时，结束实验");
+                    break;
+                }
+                Reading r = parse(packet);
+                if (r == null) { System.out.println("拒绝无效数据报"); continue; }
+                latest.put(r.id, r);
+                System.out.println("更新设备 " + r.id + "；当前最新记录：");
+                for (Reading item : latest.values()) {
+                    System.out.printf("设备 %d 坐标 (%s, %s, %s) 电量 %d%%%n",
+                            item.id, item.x, item.y, item.z, item.battery);
+                }
             }
         }
-    }
-
-    static byte[] frame(int id, int battery) {
-        ByteBuffer out = ByteBuffer.allocate(21).order(ByteOrder.BIG_ENDIAN);
-        out.put((byte) 0xEB).put((byte) 0x90).put((byte) id);
-        out.put((byte) 1).put((byte) 13);
-        out.putFloat(1.5f).putFloat(-2.0f).putFloat(0.5f).put((byte) battery);
-        byte[] bytes = out.array();
-        int sum = 0;
-        for (int i = 2; i &lt;= 17; i++) sum += bytes[i] &amp; 0xff;
-        out.put((byte) sum).put((byte) 0x0D).put((byte) 0x0A);
-        return bytes;
     }
 
     static Reading parse(DatagramPacket packet) {
@@ -1052,52 +1066,27 @@ public class UdpDeviceMapLab {
         ByteBuffer in = ByteBuffer.wrap(b, start + 5, 13).order(ByteOrder.BIG_ENDIAN);
         return new Reading(id, in.getFloat(), in.getFloat(), in.getFloat(), in.get() &amp; 0xff);
     }
-
-    static void receive() throws Exception {
-        Map&lt;Integer, Reading&gt; latest = new TreeMap&lt;&gt;();
-        try (DatagramSocket socket = new DatagramSocket(PORT)) {
-            socket.setSoTimeout(10000);
-            System.out.println("等待四包，端口 " + PORT);
-            for (int i = 0; i &lt; 4; i++) {
-                byte[] data = new byte[256];
-                DatagramPacket packet = new DatagramPacket(data, data.length);
-                try { socket.receive(packet); }
-                catch (SocketTimeoutException e) {
-                    System.out.println("等待超时，结束实验");
-                    break;
-                }
-                Reading r = parse(packet);
-                if (r == null) { System.out.println("拒绝无效数据报"); continue; }
-                latest.put(r.id(), r);
-                System.out.println("更新设备 " + r.id() + "；当前最新记录：");
-                for (Reading item : latest.values()) {
-                    System.out.printf("设备 %d 坐标 (%s, %s, %s) 电量 %d%%%n",
-                            item.id(), item.x(), item.y(), item.z(), item.battery());
-                }
-            }
-        }
-    }
-}</pre></div></div><aside class="cw-code-side"><div class="card"><p>遥测仍沿用相同帧格式及检查；心跳由 ActivityLab 单独按 9 字节检查。</p><p>不要将心跳送进只接受 21 字节遥测的解析器。</p></div></aside></div></div></section>
-<section class="slide roomy" data-title="坏帧为什么不刷新时间？" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">坏帧为什么不刷新时间？</h2></header><div class="cw-body"><div class="card"><pre class="cw-snippet">// ActivityLab.Monitor.accept 中的片段
+}</pre></div></div><aside class="cw-code-side"><div class="card"><p>ActivityReceiver.parse 对 21 字节遥测直接复用这里的 parse；心跳单独按 9 字节检查，不要送进遥测解析器。</p><p>simulate 组帧与发送端复用 UdpDeviceMapSender 的 frame。这仍是第 19 讲的两个原程序，自身未改；四个源码文件保存到同一目录，并一起编译。</p></div></aside></div></div></section>
+<section class="slide roomy" data-title="坏帧为什么不刷新时间？" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">坏帧为什么不刷新时间？</h2></header><div class="cw-body"><div class="card"><pre class="cw-snippet">// ActivityReceiver.Monitor.accept 中的片段
 Message m = parse(bytes);
 if (m == null) { /* 拒绝坏帧 */ return; }
 // 接下来才更新对应设备的活动时间</pre><p>如果先更新时间再检查校验，坏帧会让设备错误地保持在线。</p></div></div></section>
-<section class="slide roomy" data-title="如何判定超时？" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">如何判定超时？</h2></header><div class="cw-body"><div class="card"><pre class="cw-snippet">// ActivityLab.Monitor.sweep 中的片段
+<section class="slide roomy" data-title="如何判定超时？" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">如何判定超时？</h2></header><div class="cw-body"><div class="card"><pre class="cw-snippet">// ActivityReceiver.Monitor.sweep 中的片段
 if (d.online &amp;&amp; now - d.last &gt;= TIMEOUT_NS) {
     d.online = false;
     // 输出超时
 }</pre><p>恰好达到 3 秒也超时。online 条件避免每次巡检都重复输出同一条超时。</p></div></div></section>
-<section class="slide roomy" data-title="恢复时更新哪台设备？" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">恢复时更新哪台设备？</h2></header><div class="cw-body"><div class="card"><pre class="cw-snippet">// ActivityLab.Monitor.accept 中的片段
-Device d = devices.get(m.id());
+<section class="slide roomy" data-title="恢复时更新哪台设备？" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">恢复时更新哪台设备？</h2></header><div class="cw-body"><div class="card"><pre class="cw-snippet">// ActivityReceiver.Monitor.accept 中的片段
+Device d = devices.get(m.id);
 if (!d.online) { /* 输出恢复 */ }
 d.last = now;
 d.online = true;</pre><p>这里是已有设备分支的片段；首次发现设备走另一分支。只有通过检查的该 ID 消息才能刷新它。</p></div></div></section>
 <section class="slide roomy" data-title="为什么用 nanoTime？" data-section="时间与边界"><header class="cw-head tight"><p class="kicker">时间与边界</p><h2 class="h2">为什么用 nanoTime？</h2></header><div class="cw-body"><div class="grid g2"><div class="card"><h3>计算经过多久</h3><p>System.nanoTime() 提供适合测量间隔的单调时钟；只比较差值。</p></div><div class="card"><h3>记录日历时间</h3><p>实际日期时间适合写日志，但可能因系统校时发生变化；本讲不用它判定间隔。</p></div></div></div></section>
-<section class="slide roomy" data-title="动手：改阈值并预测" data-section="动手修改"><header class="cw-head tight"><p class="kicker">动手修改</p><h2 class="h2">动手：改阈值并预测</h2></header><div class="cw-body"><div class="card"><ul><li>在副本中将 TIMEOUT_NS 从 3 秒改为 5 秒。</li><li>不改 simulate 的输入时间，先预测 t=3 是否超时。</li><li>重新编译运行并记录：没有超时，就不会出现“恢复在线”转移。</li></ul></div><details class="card cw-gap"><summary>核对</summary><p>t=3 距设备 1 的最近有效活动只有 3 秒，小于 5 秒，不超时。</p></details></div></section>
-<section class="slide roomy" data-title="动手：验证心跳与错误校验" data-section="动手修改"><header class="cw-head tight"><p class="kicker">动手修改</p><h2 class="h2">动手：验证心跳与错误校验</h2></header><div class="cw-body"><div class="card"><ul><li>在 simulate 的副本中修改设备 1 的坏心跳，使校验正确。</li><li>先预测 t=3 时设备 1 是否超时，再运行并解释。</li><li>记录合法心跳只刷新活动，不生成坐标遥测。</li></ul></div><details class="card cw-gap"><summary>核对</summary><p>t=2 有效心跳刷新后，t=3 只过了 1 秒，因此设备 1 不超时。</p></details></div></section>
+<section class="slide roomy" data-title="动手：改阈值并预测" data-section="动手修改"><header class="cw-head tight"><p class="kicker">动手修改</p><h2 class="h2">动手：改阈值并预测</h2></header><div class="cw-body"><div class="card"><ul><li>在 ActivityReceiver 副本中将 TIMEOUT_NS 从 3 秒改为 5 秒。</li><li>不改 simulate 的输入时间，先预测 t=3 是否超时。</li><li>重新编译运行并记录：没有超时，就不会出现“恢复在线”转移。</li></ul></div><details class="card cw-gap"><summary>核对</summary><p>t=3 距设备 1 的最近有效活动只有 3 秒，小于 5 秒，不超时。</p></details></div></section>
+<section class="slide roomy" data-title="动手：验证心跳与错误校验" data-section="动手修改"><header class="cw-head tight"><p class="kicker">动手修改</p><h2 class="h2">动手：验证心跳与错误校验</h2></header><div class="cw-body"><div class="card"><ul><li>在 ActivityReceiver 的 simulate 副本中修改设备 1 的坏心跳，使校验正确。</li><li>先预测 t=3 时设备 1 是否超时，再运行并解释。</li><li>记录合法心跳只刷新活动，不生成坐标遥测。</li></ul></div><details class="card cw-gap"><summary>核对</summary><p>t=2 有效心跳刷新后，t=3 只过了 1 秒，因此设备 1 不超时。</p></details></div></section>
 <section class="slide roomy" data-title="和上一讲的队列怎样衔接？" data-section="连接项目"><header class="cw-head tight"><p class="kicker">连接项目</p><h2 class="h2">和上一讲的队列怎样衔接？</h2></header><div class="cw-body"><div class="card"><p>第 20 讲的队列只接收合法遥测 Reading。第 21 讲独立演示解析和活动状态；合并时先检查并分流：心跳更新活动，遥测更新活动并入队，坏帧全部拒绝。</p><p>两例目前是分步实验，尚未合并成完整监控系统。</p></div></div></section>
 <section class="slide roomy" data-title="本讲交付与下一讲" data-section="本讲验收"><header class="cw-head tight"><p class="kicker">本讲验收</p><h2 class="h2">本讲交付与下一讲</h2></header><div class="cw-body"><div class="card"><ul><li>画出未发现、在线、超时及恢复的条件，并解释坏帧和心跳。</li><li>提交模拟日志、阈值修改前后预测和实际结果；记录真实 UDP 是否联调。</li><li>下一讲把合法遥测写入 CSV 并检查电量与高度告警。</li></ul></div></div></section>
-<div class="deck-footer"><span>← → 翻页 · F 全屏 · O 总览</span><span class="slide-number" data-current="1" data-total="20"></span></div></div><script>
+<div class="deck-footer"><span>← → 翻页 · F 全屏 · O 总览</span><span class="slide-number" data-current="1" data-total="22"></span></div></div><script>
 /* ===== html-ppt runtime.js (verbatim except 1 x '</script' written as '<\/script' so it can live inline) ===== */
 /* html-ppt :: runtime.js
  * Keyboard-driven deck runtime. Zero dependencies.
@@ -2370,11 +2359,18 @@ d.online = true;</pre><p>这里是已有设备分支的片段；首次发现设�
    * 页眉：显示当前页所在的板块；封面不显示页眉。
    * ------------------------------------------------------------------ */
   const sectionLabel = $('#cw-section');
+  const brandLabel = document.querySelector('.deck-header > span:not(.now)');
   const syncChrome = () => {
     const current = activeSlide();
     if (!current) return;
     deck.classList.toggle('no-chrome', current.hasAttribute('data-chrome'));
-    if (sectionLabel) sectionLabel.textContent = current.getAttribute('data-section') || '';
+    if (!sectionLabel) return;
+    const text = (current.getAttribute('data-section') || '').trim();
+    /* 与本页 kicker 或右上角课程标签重复时留空，避免左上角出现两行相同文字 */
+    const kicker = current.querySelector('.kicker');
+    const repeated = (kicker && kicker.textContent.trim() === text)
+      || (brandLabel && text && brandLabel.textContent.includes(text));
+    sectionLabel.textContent = repeated ? '' : text;
   };
   const chromeObserver = new MutationObserver(syncChrome);
   slides.forEach((s) => chromeObserver.observe(s, { attributes: true, attributeFilter: ['class'] }));
@@ -2981,8 +2977,11 @@ document.querySelectorAll('[data-demo]').forEach(root => {
     }
   }
 
+  const nextBtn = root.querySelector('[data-demo-next]');
+  const backBtn = root.querySelector('[data-demo-back]');
   const show = () => {
     output.textContent = steps[index]; count.textContent = `${index + 1} / ${steps.length}`;
+    nextBtn.disabled = index >= steps.length - 1; backBtn.disabled = index <= 0;
     const box = (label, value, cls = '') => `<div class="cw-visual-box ${cls}"><small>${label}</small><strong>${value}</strong></div>`;
     const arrow = '<span class="cw-visual-arrow">→</span>';
     if (title.includes('Map 帮我们')) {

@@ -900,39 +900,37 @@ worker.start();  // 请求启动新线程
 <section class="slide roomy" data-title="交接站：有界阻塞队列" data-section="建立模型"><header class="cw-head tight"><p class="kicker">建立模型</p><h2 class="h2">交接站：有界阻塞队列</h2></header><div class="cw-body"><div class="card"><p>接收端像生产者，处理端像消费者。队列保存尚未处理的有效 Reading。</p><div class="cw-visual"><div class="cw-visual-box source"><small>生产者</small><strong>接收与检查</strong></div><span class="cw-visual-arrow">put →</span><div class="cw-visual-box active"><small>容量 1</small><strong>队列</strong></div><span class="cw-visual-arrow">take →</span><div class="cw-visual-box consumer"><small>消费者</small><strong>处理记录</strong></div></div><p>本例容量为 1，便于观察；实际容量需要根据处理速度和资源决定。</p></div></div></section>
 <section class="slide roomy" data-title="一步一步观察队列" data-section="建立模型"><header class="cw-head tight"><p class="kicker">建立模型</p><h2 class="h2">一步一步观察队列</h2></header><div class="cw-body"><div class="card" data-demo><p>操作演示 · 此处是模拟，实际结果以 Java 程序为准</p><pre class="cw-snippet" data-demo-output></pre><button class="cw-btn sm" data-demo-back>上一步</button> <button class="cw-btn sm" data-demo-next>下一步</button> <button class="cw-btn sm" data-demo-reset>重置</button> <span data-demo-count></span><script type="application/json">["开始：队列 [空]，处理线程等待", "接收设备 1：put 后 [1]", "处理线程 take：队列 [空]，正在处理 1", "接收设备 2：put 后 [2]", "设备 1 下一条尝试 put；队列满，接收线程等待", "处理线程取出 2；空位出现，等待中的 put 才能完成"]</script></div><p>这是人为安排的可能顺序，不是线程调度的保证。</p></div></section>
 <section class="slide roomy" data-title="put 和 take 的等待" data-section="建立模型"><header class="cw-head tight"><p class="kicker">建立模型</p><h2 class="h2">put 和 take 的等待</h2></header><div class="cw-body"><div class="grid g2"><div class="card"><h3>put(record)</h3><p>有空位就入队；队列满时等待空位。</p></div><div class="card"><h3>take()</h3><p>有记录就取出；队列空时等待新记录。</p></div></div><p>阻塞队列负责安全交接；不代表网络传输不会丢包。</p></div></section>
-<section class="slide roomy" data-title="在 IDEA 中准备并运行" data-section="真实实验 · IDEA"><header class="cw-head tight"><p class="kicker">机房实操 · IDEA · JDK 21</p><h2 class="h2">在 IDEA 中准备并运行</h2></header><div class="cw-body"><div class="card"><p>在同一 IDEA 项目的同一源码目录中准备 <code>UdpDeviceMapLab.java 和 QueueTelemetryLab.java</code>；项目 SDK 选择 JDK 21。</p><p>在类 <code>QueueTelemetryLab</code> 的 main 左侧点绿色运行按钮，生成运行配置；打开「运行 → 编辑配置」，复制成两个独立配置：</p><div class="grid g2"><div class="card server"><h3>接收配置</h3><p>主类：<code>QueueTelemetryLab</code><br>程序实参：<code>receive</code></p></div><div class="card client"><h3>发送配置</h3><p>主类：<code>QueueTelemetryLab</code><br>程序实参：<code>send</code></p></div></div><p>另建第三个配置，程序实参填 <code>simulate</code>，用于先观察无网络的队列实验。</p><p>先选接收配置运行，看到等待提示后，立即选发送配置运行；在运行窗口切换两个标签查看输出。若首次运行未设置实参而显示用法提示，设置后重新运行即可。</p></div></div></section>
-<section class="slide roomy" data-title="备用命令：运行可重复演示" data-section="真实实验"><header class="cw-head tight"><p class="kicker">真实实验</p><h2 class="h2">备用命令：运行可重复演示</h2></header><div class="cw-body"><div class="card"><p>JDK 21，终端进入 <code>code/lec20</code>：</p><pre class="cw-snippet">javac -encoding UTF-8 -d out UdpDeviceMapLab.java QueueTelemetryLab.java
-java -cp out QueueTelemetryLab simulate</pre><p>此模式在内存中创建真实协议帧并运行生产者与消费者；不使用网络。观察 4 条合法记录依次取出，最终队列剩余 0。</p></div></div></section>
-<section class="slide roomy" data-title="再运行真实 UDP" data-section="真实实验"><header class="cw-head tight"><p class="kicker">真实实验</p><h2 class="h2">再运行真实 UDP</h2></header><div class="cw-body"><div class="card"><p>IDEA 中先运行 receive 配置，再运行 send 配置。终端备用命令：</p><pre class="cw-snippet">java -cp out QueueTelemetryLab receive
-java -cp out QueueTelemetryLab send</pre><p>端口 16028，本机回环。接收四包或等待 10 秒结束；处理线程排空已有记录后退出。收不到四包不一定是队列问题。</p></div></div></section>
-<section class="slide roomy" data-title="先看程序的整体分工" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">先看程序的整体分工</h2></header><div class="cw-body"><div class="cw-codegrid"><div class="card cw-code" style="--code-max:570px"><div class="cw-code-head"><strong>QueueTelemetryLab.java</strong><button type="button" class="cw-btn sm" data-copy="QueueTelemetryLab.java">复制完整代码</button></div><div class="cw-code-scroll" tabindex="0" data-scroll aria-label="完整源码，可滚动"><pre class="cw-src" id="QueueTelemetryLab.java">import java.net.DatagramPacket;
+<section class="slide roomy" data-title="在 IDEA 中准备并运行" data-section="真实实验 · IDEA"><header class="cw-head tight"><p class="kicker">机房实操 · IDEA · JDK 21</p><h2 class="h2">在 IDEA 中准备并运行</h2></header><div class="cw-body"><div class="card"><p>在同一 IDEA 项目的同一源码目录中准备 <code>UdpDeviceMapReceiver.java、UdpDeviceMapSender.java、QueueTelemetryReceiver.java 和 QueueTelemetrySender.java</code> 四个文件；项目 SDK 选择 JDK 21。每一讲的接收与发送都是两个独立的类。</p><p>分别在 <code>QueueTelemetryReceiver</code> 和 <code>QueueTelemetrySender</code> 的 main 左侧点绿色运行按钮，各生成一个运行配置：</p><div class="grid g2"><div class="card server"><h3>接收配置</h3><p>主类：<code>QueueTelemetryReceiver</code><br>程序实参：留空，直接接收</p></div><div class="card client"><h3>发送配置</h3><p>主类：<code>QueueTelemetrySender</code><br>程序实参：留空，直接发送</p></div></div><p>再把接收配置复制成第三个配置，程序实参填 <code>simulate</code>，用于先观察不联网的队列实验。</p><p>先运行 simulate 配置，单独观察接收与处理两条线程的配合；随后运行接收配置，看到「等待四包」提示后，立即运行发送配置；在运行窗口切换两个标签查看输出。</p></div></div></section>
+<section class="slide roomy" data-title="备用命令：运行可重复演示" data-section="真实实验"><header class="cw-head tight"><p class="kicker">真实实验</p><h2 class="h2">备用命令：运行可重复演示</h2></header><div class="cw-body"><div class="card"><p>JDK 21，终端进入 <code>code/lec20</code>：</p><pre class="cw-snippet">javac -encoding UTF-8 -d out UdpDeviceMapReceiver.java UdpDeviceMapSender.java \
+      QueueTelemetryReceiver.java QueueTelemetrySender.java
+java -cp out QueueTelemetryReceiver simulate</pre><p>此模式在内存中创建真实协议帧并运行生产者与消费者；不使用网络。观察 4 条合法记录依次取出，最终队列剩余 0。</p></div></div></section>
+<section class="slide roomy" data-title="再运行真实 UDP" data-section="真实实验"><header class="cw-head tight"><p class="kicker">真实实验</p><h2 class="h2">再运行真实 UDP</h2></header><div class="cw-body"><div class="card"><p>IDEA 中先运行接收配置，再运行发送配置。终端备用命令：</p><pre class="cw-snippet">java -cp out QueueTelemetryReceiver
+java -cp out QueueTelemetrySender</pre><p>端口 16028，本机回环。接收四包或等待 10 秒结束；处理线程排空已有记录后退出。收不到四包不一定是队列问题。</p></div></div></section>
+<section class="slide roomy" data-title="先看程序的整体分工" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">先看程序的整体分工</h2></header><div class="cw-body"><div class="cw-codegrid"><div class="card cw-code" style="--code-max:570px"><div class="cw-code-head"><strong>QueueTelemetryReceiver.java</strong><button type="button" class="cw-btn sm" data-copy="QueueTelemetryReceiver.java">复制完整代码</button></div><div class="cw-code-scroll" tabindex="0" data-scroll aria-label="完整源码，可滚动"><pre class="cw-src" id="QueueTelemetryReceiver.java">import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.SocketTimeoutException;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 
-/** 合法记录由接收线程交给处理线程；正常停止时排空队列。 */
-public class QueueTelemetryLab {
+/** 接收方：接收线程检查并交付合法记录，处理线程出队处理；正常停止时排空队列。 */
+public class QueueTelemetryReceiver {
     static final int COUNT = 4;
-    static final UdpDeviceMapLab.Reading END = new UdpDeviceMapLab.Reading(-1, 0, 0, 0, 0);
+    static final UdpDeviceMapReceiver.Reading END = new UdpDeviceMapReceiver.Reading(-1, 0, 0, 0, 0);
     public static void main(String[] args) throws Exception {
-        if (args.length != 1 || !(args[0].equals("receive") || args[0].equals("send") || args[0].equals("simulate"))) {
-            System.out.println("用法：java QueueTelemetryLab receive | send | simulate"); return;
-        }
-        if (args[0].equals("send")) { UdpDeviceMapLab.send(); return; }
-        BlockingQueue&lt;UdpDeviceMapLab.Reading&gt; queue = new ArrayBlockingQueue&lt;&gt;(1);
+        boolean simulate = args.length == 1 &amp;&amp; args[0].equals("simulate"); // 可选：不联网的内存演示
+        BlockingQueue&lt;UdpDeviceMapReceiver.Reading&gt; queue = new ArrayBlockingQueue&lt;&gt;(1);
         Thread consumer = new Thread(() -&gt; consume(queue), "处理线程");
         consumer.start();
         try {
-            if (args[0].equals("simulate")) {
+            if (simulate) {
                 for (int[] item : new int[][]{ {1,87},{2,70},{1,85},{2,68} }) {
-                    byte[] frame = UdpDeviceMapLab.frame(item[0], item[1]);
+                    byte[] frame = UdpDeviceMapSender.frame(item[0], item[1]);
                     deliver(queue, new DatagramPacket(frame, frame.length));
                 }
             } else {
-                try (DatagramSocket socket = new DatagramSocket(UdpDeviceMapLab.PORT)) {
+                try (DatagramSocket socket = new DatagramSocket(UdpDeviceMapReceiver.PORT)) {
                     socket.setSoTimeout(10000);
-                    System.out.println("等待四包，端口 " + UdpDeviceMapLab.PORT);
+                    System.out.println("等待四包，端口 " + UdpDeviceMapReceiver.PORT);
                     for (int i = 0; i &lt; COUNT; i++) {
                         byte[] buf = new byte[256];
                         DatagramPacket packet = new DatagramPacket(buf, buf.length);
@@ -949,69 +947,88 @@ public class QueueTelemetryLab {
             System.out.println("结束，队列剩余 " + queue.size());
         }
     }
-    static void deliver(BlockingQueue&lt;UdpDeviceMapLab.Reading&gt; queue, DatagramPacket p)
+    static void deliver(BlockingQueue&lt;UdpDeviceMapReceiver.Reading&gt; queue, DatagramPacket p)
             throws InterruptedException {
-        UdpDeviceMapLab.Reading reading = UdpDeviceMapLab.parse(p);
+        UdpDeviceMapReceiver.Reading reading = UdpDeviceMapReceiver.parse(p);
         if (reading == null) { System.out.println("拒绝坏帧，不入队"); return; }
-        System.out.println("准备入队：设备 " + reading.id() + " 电量 " + reading.battery());
+        System.out.println("准备入队：设备 " + reading.id + " 电量 " + reading.battery);
         queue.put(reading); // 满时等待；等待期间 UDP 仍可能丢包
-        System.out.println("入队完成：设备 " + reading.id());
+        System.out.println("入队完成：设备 " + reading.id);
     }
-    static void consume(BlockingQueue&lt;UdpDeviceMapLab.Reading&gt; queue) {
+    static void consume(BlockingQueue&lt;UdpDeviceMapReceiver.Reading&gt; queue) {
         try {
             while (true) {
-                UdpDeviceMapLab.Reading reading = queue.take();
+                UdpDeviceMapReceiver.Reading reading = queue.take();
                 if (reading == END) break;
-                System.out.println("取出处理：设备 " + reading.id() + " 电量 " + reading.battery());
+                System.out.println("取出处理：设备 " + reading.id + " 电量 " + reading.battery);
                 Thread.sleep(500); // 模拟耗时处理
             }
         } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
     }
-}</pre></div></div><aside class="cw-code-side"><div class="card"><h3>关注 4 处</h3><p>main 创建队列和线程；deliver 检查并 put；consume 循环 take；END 通知消费者停止。</p><p>此文件需要同目录的 UdpDeviceMapLab.java。</p></div></aside></div></div></section>
-<section class="slide roomy" data-title="复用上一讲的帧与解析" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">复用上一讲的帧与解析</h2></header><div class="cw-body"><div class="cw-codegrid"><div class="card cw-code" style="--code-max:570px"><div class="cw-code-head"><strong>UdpDeviceMapLab.java</strong><button type="button" class="cw-btn sm" data-copy="UdpDeviceMapLab.java">复制完整代码</button></div><div class="cw-code-scroll" tabindex="0" data-scroll aria-label="完整源码，可滚动"><pre class="cw-src" id="UdpDeviceMapLab.java">import java.net.DatagramPacket;
+}</pre></div></div><aside class="cw-code-side"><div class="card"><h3>关注 4 处</h3><p>main 创建队列和线程；deliver 检查并 put；consume 循环 take；END 通知消费者停止。</p><p>不带参数就是真实接收；此文件需要同目录的 UdpDeviceMapReceiver.java 和 UdpDeviceMapSender.java。</p></div></aside></div></div></section>
+<section class="slide roomy" data-title="发送方只发送，不知道队列" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">发送方只发送，不知道队列</h2></header><div class="cw-body"><div class="cw-codegrid"><div class="card cw-code" style="--code-max:570px"><div class="cw-code-head"><strong>QueueTelemetrySender.java</strong><button type="button" class="cw-btn sm" data-copy="QueueTelemetrySender.java">复制完整代码</button></div><div class="cw-code-scroll" tabindex="0" data-scroll aria-label="完整源码，可滚动"><pre class="cw-src" id="QueueTelemetrySender.java">import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+
+/** 发送方：把四条合法遥测帧发往本机接收方；发送方不知道队列的存在。 */
+public class QueueTelemetrySender {
+    public static void main(String[] args) throws Exception {
+        try (DatagramSocket socket = new DatagramSocket()) {
+            for (int[] sample : new int[][]{ {1, 87}, {2, 70}, {1, 85}, {2, 68} }) {
+                byte[] data = UdpDeviceMapSender.frame(sample[0], sample[1]);
+                socket.send(new DatagramPacket(data, data.length,
+                        InetAddress.getByName("127.0.0.1"), UdpDeviceMapSender.PORT));
+                System.out.printf("发送设备 %d，电量 %d%%%n", sample[0], sample[1]);
+                Thread.sleep(300);
+            }
+        }
+    }
+}</pre></div></div><aside class="cw-code-side"><div class="card"><h3>关注 2 处</h3><p>循环里只有两步：frame 组帧、send 发往本机端口，间隔 300 ms。</p><p>全文没有队列——队列是接收方内部的设计，发送方无需配合修改。</p></div></aside></div></div></section>
+<section class="slide roomy" data-title="复用上一讲的帧与解析" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">复用上一讲的帧与解析</h2></header><div class="cw-body"><div class="cw-codegrid"><div class="card cw-code" style="--code-max:570px"><div class="cw-code-head"><strong>UdpDeviceMapReceiver.java</strong><button type="button" class="cw-btn sm" data-copy="UdpDeviceMapReceiver.java">复制完整代码</button></div><div class="cw-code-scroll" tabindex="0" data-scroll aria-label="完整源码，可滚动"><pre class="cw-src" id="UdpDeviceMapReceiver.java">import java.net.DatagramPacket;
+import java.net.DatagramSocket;
 import java.net.SocketTimeoutException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** 第 19 讲：两台设备发送遥测，接收端按 ID 保存最新数据。 */
-public class UdpDeviceMapLab {
+/** 第 19 讲接收端：两台设备发送遥测，按 ID 保存每台最新记录。 */
+public class UdpDeviceMapReceiver {
     static final int PORT = 16028;
-    record Reading(int id, float x, float y, float z, int battery) {}
+
+    /** 一条通过检查的遥测记录：字段在构造时一次填好，之后只读。 */
+    static class Reading {
+        final int id;
+        final float x, y, z;
+        final int battery;
+        Reading(int id, float x, float y, float z, int battery) {
+            this.id = id; this.x = x; this.y = y; this.z = z; this.battery = battery;
+        }
+    }
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 1 || !(args[0].equals("receive") || args[0].equals("send"))) {
-            System.out.println("用法：java UdpDeviceMapLab receive | send");
-            return;
-        }
-        if (args[0].equals("send")) send(); else receive();
-    }
-
-    static void send() throws Exception {
-        try (DatagramSocket socket = new DatagramSocket()) {
-            for (int[] sample : new int[][]{ {1, 87}, {2, 70}, {1, 85}, {2, 68} }) {
-                byte[] data = frame(sample[0], sample[1]);
-                socket.send(new DatagramPacket(data, data.length,
-                        InetAddress.getByName("127.0.0.1"), PORT));
-                System.out.printf("发送设备 %d，电量 %d%%%n", sample[0], sample[1]);
-                Thread.sleep(300);
+        Map&lt;Integer, Reading&gt; latest = new TreeMap&lt;&gt;();
+        try (DatagramSocket socket = new DatagramSocket(PORT)) {
+            socket.setSoTimeout(10000);
+            System.out.println("等待四包，端口 " + PORT);
+            for (int i = 0; i &lt; 4; i++) {
+                byte[] data = new byte[256];
+                DatagramPacket packet = new DatagramPacket(data, data.length);
+                try { socket.receive(packet); }
+                catch (SocketTimeoutException e) {
+                    System.out.println("等待超时，结束实验");
+                    break;
+                }
+                Reading r = parse(packet);
+                if (r == null) { System.out.println("拒绝无效数据报"); continue; }
+                latest.put(r.id, r);
+                System.out.println("更新设备 " + r.id + "；当前最新记录：");
+                for (Reading item : latest.values()) {
+                    System.out.printf("设备 %d 坐标 (%s, %s, %s) 电量 %d%%%n",
+                            item.id, item.x, item.y, item.z, item.battery);
+                }
             }
         }
-    }
-
-    static byte[] frame(int id, int battery) {
-        ByteBuffer out = ByteBuffer.allocate(21).order(ByteOrder.BIG_ENDIAN);
-        out.put((byte) 0xEB).put((byte) 0x90).put((byte) id);
-        out.put((byte) 1).put((byte) 13);
-        out.putFloat(1.5f).putFloat(-2.0f).putFloat(0.5f).put((byte) battery);
-        byte[] bytes = out.array();
-        int sum = 0;
-        for (int i = 2; i &lt;= 17; i++) sum += bytes[i] &amp; 0xff;
-        out.put((byte) sum).put((byte) 0x0D).put((byte) 0x0A);
-        return bytes;
     }
 
     static Reading parse(DatagramPacket packet) {
@@ -1028,41 +1045,16 @@ public class UdpDeviceMapLab {
         ByteBuffer in = ByteBuffer.wrap(b, start + 5, 13).order(ByteOrder.BIG_ENDIAN);
         return new Reading(id, in.getFloat(), in.getFloat(), in.getFloat(), in.get() &amp; 0xff);
     }
-
-    static void receive() throws Exception {
-        Map&lt;Integer, Reading&gt; latest = new TreeMap&lt;&gt;();
-        try (DatagramSocket socket = new DatagramSocket(PORT)) {
-            socket.setSoTimeout(10000);
-            System.out.println("等待四包，端口 " + PORT);
-            for (int i = 0; i &lt; 4; i++) {
-                byte[] data = new byte[256];
-                DatagramPacket packet = new DatagramPacket(data, data.length);
-                try { socket.receive(packet); }
-                catch (SocketTimeoutException e) {
-                    System.out.println("等待超时，结束实验");
-                    break;
-                }
-                Reading r = parse(packet);
-                if (r == null) { System.out.println("拒绝无效数据报"); continue; }
-                latest.put(r.id(), r);
-                System.out.println("更新设备 " + r.id() + "；当前最新记录：");
-                for (Reading item : latest.values()) {
-                    System.out.printf("设备 %d 坐标 (%s, %s, %s) 电量 %d%%%n",
-                            item.id(), item.x(), item.y(), item.z(), item.battery());
-                }
-            }
-        }
-    }
-}</pre></div></div><aside class="cw-code-side"><div class="card"><p>本讲复用 frame、parse 和 Reading。主程序也保留第 19 讲原有收发模式。</p><p>两个源码文件都保存到同一目录，并一起编译。</p></div></aside></div></div></section>
-<section class="slide roomy" data-title="一条坏帧会进入队列吗？" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">一条坏帧会进入队列吗？</h2></header><div class="cw-body"><div class="card"><pre class="cw-snippet">// QueueTelemetryLab.deliver 中的片段
-Reading reading = UdpDeviceMapLab.parse(p);
+}</pre></div></div><aside class="cw-code-side"><div class="card"><p>队列接收方复用这里的 parse 和 Reading；simulate 组帧与发送方都复用 UdpDeviceMapSender 的 frame。</p><p>这仍是第 19 讲的两个原程序，自身未改。四个源码文件保存到同一目录，并一起编译。</p></div></aside></div></div></section>
+<section class="slide roomy" data-title="一条坏帧会进入队列吗？" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">一条坏帧会进入队列吗？</h2></header><div class="cw-body"><div class="card"><pre class="cw-snippet">// QueueTelemetryReceiver.deliver 中的片段
+Reading reading = UdpDeviceMapReceiver.parse(p);
 if (reading == null) { /* 拒绝 */ return; }
 queue.put(reading);</pre><p>先检查并解析，再交接。坏帧返回 null，不进入合法记录队列。</p></div></div></section>
-<section class="slide roomy" data-title="队列满时究竟等在哪里？" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">队列满时究竟等在哪里？</h2></header><div class="cw-body"><div class="card"><pre class="cw-snippet">// QueueTelemetryLab.deliver 中的片段
+<section class="slide roomy" data-title="队列满时究竟等在哪里？" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">队列满时究竟等在哪里？</h2></header><div class="cw-body"><div class="card"><pre class="cw-snippet">// QueueTelemetryReceiver.deliver 中的片段
 System.out.println(&quot;准备入队&quot;);
 queue.put(reading);  // 满时等待
 System.out.println(&quot;入队完成&quot;);</pre><p>当两行日志之间出现等待，可结合消费者输出分析；线程打印可能交错，不能仅凭一行日志证明精确时序。</p></div></div></section>
-<section class="slide roomy" data-title="空队列为什么不忙着循环？" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">空队列为什么不忙着循环？</h2></header><div class="cw-body"><div class="card"><pre class="cw-snippet">// QueueTelemetryLab.consume 中的片段
+<section class="slide roomy" data-title="空队列为什么不忙着循环？" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">空队列为什么不忙着循环？</h2></header><div class="cw-body"><div class="card"><pre class="cw-snippet">// QueueTelemetryReceiver.consume 中的片段
 Reading reading = queue.take();
 if (reading == END) break;
 // 处理 reading</pre><p>take 在空队列上等待；得到结束标记后跳出循环，不把标记当作遥测处理。</p></div></div></section>
@@ -1071,7 +1063,7 @@ if (reading == END) break;
 <section class="slide roomy" data-title="注意：队列满并不保护 UDP 网络" data-section="边界与决策"><header class="cw-head tight"><p class="kicker">边界与决策</p><h2 class="h2">注意：队列满并不保护 UDP 网络</h2></header><div class="cw-body"><div class="grid g2"><div class="card"><h3>程序内部</h3><p>队列满 → <code>put</code> 等空位 → 接收线程暂时不能继续读取。</p><p>队列中已有记录仍等待处理。</p></div><div class="card"><h3>网络一侧</h3><p>等待期间，新数据报可能暂存在操作系统缓冲区；缓冲区满时可能丢失。</p><p>有界队列负责交接，不提供 UDP 可靠传输保证。</p></div></div></div></section>
 <section class="slide roomy" data-title="检查自己的理解" data-section="课堂检查"><header class="cw-head tight"><p class="kicker">课堂检查</p><h2 class="h2">检查自己的理解</h2></header><div class="cw-body"><div class="card"><p>先预测：一条校验错误的数据报是否会成为队列中的 Reading？处理线程何时退出？</p></div><details class="card cw-gap"><summary>核对</summary><p>不会。parse 返回 null。唯一生产者结束后投递 END，消费者处理其之前的记录并退出。</p></details></div></section>
 <section class="slide roomy" data-title="本讲交付与下一讲" data-section="本讲验收"><header class="cw-head tight"><p class="kicker">本讲验收</p><h2 class="h2">本讲交付与下一讲</h2></header><div class="cw-body"><div class="card"><ul><li>记录一次内存演示与一次真实 UDP 联调的结果；如环境受限，明确写未联调。</li><li>画出接收线程、队列、处理线程，并说明满、空和正常停止。</li><li>下一讲区分有效心跳与遥测，用最近活动时间识别超时和恢复。</li></ul></div></div></section>
-<div class="deck-footer"><span>← → 翻页 · F 全屏 · O 总览</span><span class="slide-number" data-current="1" data-total="20"></span></div></div><script>
+<div class="deck-footer"><span>← → 翻页 · F 全屏 · O 总览</span><span class="slide-number" data-current="1" data-total="22"></span></div></div><script>
 /* ===== html-ppt runtime.js (verbatim except 1 x '</script' written as '<\/script' so it can live inline) ===== */
 /* html-ppt :: runtime.js
  * Keyboard-driven deck runtime. Zero dependencies.
@@ -2344,11 +2336,18 @@ if (reading == END) break;
    * 页眉：显示当前页所在的板块；封面不显示页眉。
    * ------------------------------------------------------------------ */
   const sectionLabel = $('#cw-section');
+  const brandLabel = document.querySelector('.deck-header > span:not(.now)');
   const syncChrome = () => {
     const current = activeSlide();
     if (!current) return;
     deck.classList.toggle('no-chrome', current.hasAttribute('data-chrome'));
-    if (sectionLabel) sectionLabel.textContent = current.getAttribute('data-section') || '';
+    if (!sectionLabel) return;
+    const text = (current.getAttribute('data-section') || '').trim();
+    /* 与本页 kicker 或右上角课程标签重复时留空，避免左上角出现两行相同文字 */
+    const kicker = current.querySelector('.kicker');
+    const repeated = (kicker && kicker.textContent.trim() === text)
+      || (brandLabel && text && brandLabel.textContent.includes(text));
+    sectionLabel.textContent = repeated ? '' : text;
   };
   const chromeObserver = new MutationObserver(syncChrome);
   slides.forEach((s) => chromeObserver.observe(s, { attributes: true, attributeFilter: ['class'] }));
@@ -2955,8 +2954,11 @@ document.querySelectorAll('[data-demo]').forEach(root => {
     }
   }
 
+  const nextBtn = root.querySelector('[data-demo-next]');
+  const backBtn = root.querySelector('[data-demo-back]');
   const show = () => {
     output.textContent = steps[index]; count.textContent = `${index + 1} / ${steps.length}`;
+    nextBtn.disabled = index >= steps.length - 1; backBtn.disabled = index <= 0;
     const box = (label, value, cls = '') => `<div class="cw-visual-box ${cls}"><small>${label}</small><strong>${value}</strong></div>`;
     const arrow = '<span class="cw-visual-arrow">→</span>';
     if (title.includes('Map 帮我们')) {

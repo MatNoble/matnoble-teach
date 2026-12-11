@@ -1885,12 +1885,18 @@ document.querySelectorAll('[data-copy-id]').forEach((button) => {
 });
 const deck = document.querySelector(".deck");
 const sectionLabel = document.getElementById("cw-section");
+const brandLabel = document.querySelector(".deck-header > span:not(.now)");
 
 function updateChrome() {
   const current = deck.querySelector(".slide.is-active");
   if (!current) return;
   deck.classList.toggle("no-chrome", current.hasAttribute("data-chrome"));
-  sectionLabel.textContent = current.dataset.section;
+  const text = (current.dataset.section || "").trim();
+  /* 与本页 kicker 或右上角课程标签重复时留空，避免左上角出现两行相同文字 */
+  const kicker = current.querySelector(".kicker");
+  const repeated = (kicker && kicker.textContent.trim() === text)
+    || (brandLabel && text && brandLabel.textContent.includes(text));
+  sectionLabel.textContent = repeated ? "" : text;
 }
 
 new MutationObserver(updateChrome).observe(deck, {

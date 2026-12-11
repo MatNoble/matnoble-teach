@@ -899,34 +899,84 @@ h1.title,h2.title,.h1,.h2{font-weight:600}
 <section class="slide roomy" data-title="让 Map 帮我们记住两行" data-section="预测与观察"><header class="cw-head tight"><p class="kicker">预测与观察</p><h2 class="h2">让 Map 帮我们记住两行</h2></header><div class="cw-body"><div class="card" data-demo><p>操作演示 · 此处是模拟，实际结果以 Java 程序为准</p><pre class="cw-snippet" data-demo-output></pre><button class="cw-btn sm" data-demo-back>上一步</button> <button class="cw-btn sm" data-demo-next>下一步</button> <button class="cw-btn sm" data-demo-reset>重置</button> <span data-demo-count></span><script type="application/json">["空 Map：{}", "收到 1 → 87：{1 → 87}", "收到 2 → 70：{1 → 87, 2 → 70}", "收到 1 → 85：{1 → 85, 2 → 70}", "收到 2 → 68：{1 → 85, 2 → 68}"]</script></div><p>点击下一步，观察键与值。</p></div></section>
 <section class="slide roomy" data-title="为什么不是只用一个变量？" data-section="建立模型"><header class="cw-head tight"><p class="kicker">建立模型</p><h2 class="h2">为什么不是只用一个变量？</h2></header><div class="cw-body"><div class="grid g2"><div class="card"><h3>一个变量</h3><p>每次赋值覆盖旧值，只保留最后一次结果。</p></div><div class="card"><h3>按 ID 找记录</h3><p>键是设备 ID，值是一整条 Reading；同一个键更新，不同键互不覆盖。</p></div></div></div></section>
 <section class="slide roomy" data-title="一份数据报如何找到 Map？" data-section="建立模型"><header class="cw-head tight"><p class="kicker">建立模型</p><h2 class="h2">一份数据报如何找到 Map？</h2></header><div class="cw-body"><div class="card"><div class="cw-visual"><div class="cw-visual-box source"><small>数据报</small><strong>Packet 字节</strong></div><span class="cw-visual-arrow">→</span><div class="cw-visual-box active"><small>检查与解析</small><strong>Reading 记录</strong></div><span class="cw-visual-arrow">→</span><div class="cw-visual-box consumer"><small>ID 是键 · Reading 是值</small><strong>Map 条目</strong></div></div><p>数据报保存字节；Reading 把同一条有效遥测组织为 ID、坐标和电量。</p></div></div></section>
-<section class="slide roomy" data-title="在 IDEA 中准备并运行" data-section="真实实验 · IDEA"><header class="cw-head tight"><p class="kicker">机房实操 · IDEA · JDK 21</p><h2 class="h2">在 IDEA 中准备并运行</h2></header><div class="cw-body"><div class="card"><p>在同一 IDEA 项目的同一源码目录中准备 <code>UdpDeviceMapLab.java</code>；项目 SDK 选择 JDK 21。</p><p>在类 <code>UdpDeviceMapLab</code> 的 main 左侧点绿色运行按钮，生成运行配置；打开「运行 → 编辑配置」，复制成两个独立配置：</p><div class="grid g2"><div class="card server"><h3>接收配置</h3><p>主类：<code>UdpDeviceMapLab</code><br>程序实参：<code>receive</code></p></div><div class="card client"><h3>发送配置</h3><p>主类：<code>UdpDeviceMapLab</code><br>程序实参：<code>send</code></p></div></div><p>先选接收配置运行，看到等待提示后，立即选发送配置运行；在运行窗口切换两个标签查看输出。若首次运行未设置实参而显示用法提示，设置后重新运行即可。</p></div></div></section>
-<section class="slide roomy" data-title="备用：用两个终端运行" data-section="真实实验"><header class="cw-head tight"><p class="kicker">真实实验</p><h2 class="h2">备用：用两个终端运行</h2></header><div class="cw-body"><div class="card"><p>需要 JDK 21。两个终端都进入 <code>code/lec19</code>。</p><pre class="cw-snippet">javac -encoding UTF-8 -d out UdpDeviceMapLab.java
-java -cp out UdpDeviceMapLab receive</pre><p>接收端先启动；第二个终端执行：</p><pre class="cw-snippet">java -cp out UdpDeviceMapLab send</pre><p>默认本机 127.0.0.1:16028。接收四包或等待 10 秒后结束。</p></div></div></section>
+<section class="slide roomy" data-title="在 IDEA 中准备并运行" data-section="真实实验 · IDEA"><header class="cw-head tight"><p class="kicker">机房实操 · IDEA · JDK 21</p><h2 class="h2">在 IDEA 中准备并运行</h2></header><div class="cw-body"><div class="card"><p>在同一 IDEA 项目的同一源码目录中准备 <code>UdpDeviceMapReceiver.java 和 UdpDeviceMapSender.java</code> 两个文件；项目 SDK 选择 JDK 21。接收与发送是两个独立的类。</p><p>分别在 <code>UdpDeviceMapReceiver</code> 和 <code>UdpDeviceMapSender</code> 的 main 左侧点绿色运行按钮，各生成一个运行配置：</p><div class="grid g2"><div class="card server"><h3>接收配置</h3><p>主类：<code>UdpDeviceMapReceiver</code><br>程序实参：留空，直接接收</p></div><div class="card client"><h3>发送配置</h3><p>主类：<code>UdpDeviceMapSender</code><br>程序实参：留空，直接发送</p></div></div><p>先选接收配置运行，看到等待提示后，立即选发送配置运行；在运行窗口切换两个标签查看输出。</p></div></div></section>
+<section class="slide roomy" data-title="备用：用两个终端运行" data-section="真实实验"><header class="cw-head tight"><p class="kicker">真实实验</p><h2 class="h2">备用：用两个终端运行</h2></header><div class="cw-body"><div class="card"><p>需要 JDK 21。两个终端都进入 <code>code/lec19</code>。</p><pre class="cw-snippet">javac -encoding UTF-8 -d out UdpDeviceMapReceiver.java UdpDeviceMapSender.java
+java -cp out UdpDeviceMapReceiver</pre><p>接收端先启动；第二个终端执行：</p><pre class="cw-snippet">java -cp out UdpDeviceMapSender</pre><p>默认本机 127.0.0.1:16028。接收四包或等待 10 秒后结束。</p></div></div></section>
 <section class="slide roomy" data-title="对照真实输出" data-section="真实实验"><header class="cw-head tight"><p class="kicker">真实实验</p><h2 class="h2">对照真实输出</h2></header><div class="cw-body"><div class="grid g2"><div class="card"><h3>发送端</h3><pre class="cw-snippet">设备 1：87 → 85
 设备 2：70 → 68</pre></div><div class="card"><h3>接收端</h3><p>每收到一条合法记录，打印全部已发现设备的最新值。四包都送达且按发送顺序处理时，最后是 1→85、2→68。</p></div></div><p>UDP 不保证送达或顺序；超时、少包或乱序时记录实际结果。</p></div></section>
-<section class="slide roomy" data-title="完整程序在哪里" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">完整程序在哪里</h2></header><div class="cw-body"><div class="cw-codegrid"><div class="card cw-code" style="--code-max:570px"><div class="cw-code-head"><strong>UdpDeviceMapLab.java</strong><button type="button" class="cw-btn sm" data-copy="UdpDeviceMapLab.java">复制完整代码</button></div><div class="cw-code-scroll" tabindex="0" data-scroll aria-label="完整源码，可滚动"><pre class="cw-src" id="UdpDeviceMapLab.java">import java.net.DatagramPacket;
+<section class="slide roomy" data-title="接收端完整程序" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">接收端完整程序</h2></header><div class="cw-body"><div class="cw-codegrid"><div class="card cw-code" style="--code-max:570px"><div class="cw-code-head"><strong>UdpDeviceMapReceiver.java</strong><button type="button" class="cw-btn sm" data-copy="UdpDeviceMapReceiver.java">复制完整代码</button></div><div class="cw-code-scroll" tabindex="0" data-scroll aria-label="完整源码，可滚动"><pre class="cw-src" id="UdpDeviceMapReceiver.java">import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.net.InetAddress;
 import java.net.SocketTimeoutException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** 第 19 讲：两台设备发送遥测，接收端按 ID 保存最新数据。 */
-public class UdpDeviceMapLab {
+/** 第 19 讲接收端：两台设备发送遥测，按 ID 保存每台最新记录。 */
+public class UdpDeviceMapReceiver {
     static final int PORT = 16028;
-    record Reading(int id, float x, float y, float z, int battery) {}
 
-    public static void main(String[] args) throws Exception {
-        if (args.length != 1 || !(args[0].equals("receive") || args[0].equals("send"))) {
-            System.out.println("用法：java UdpDeviceMapLab receive | send");
-            return;
+    /** 一条通过检查的遥测记录：字段在构造时一次填好，之后只读。 */
+    static class Reading {
+        final int id;
+        final float x, y, z;
+        final int battery;
+        Reading(int id, float x, float y, float z, int battery) {
+            this.id = id; this.x = x; this.y = y; this.z = z; this.battery = battery;
         }
-        if (args[0].equals("send")) send(); else receive();
     }
 
-    static void send() throws Exception {
+    public static void main(String[] args) throws Exception {
+        Map&lt;Integer, Reading&gt; latest = new TreeMap&lt;&gt;();
+        try (DatagramSocket socket = new DatagramSocket(PORT)) {
+            socket.setSoTimeout(10000);
+            System.out.println("等待四包，端口 " + PORT);
+            for (int i = 0; i &lt; 4; i++) {
+                byte[] data = new byte[256];
+                DatagramPacket packet = new DatagramPacket(data, data.length);
+                try { socket.receive(packet); }
+                catch (SocketTimeoutException e) {
+                    System.out.println("等待超时，结束实验");
+                    break;
+                }
+                Reading r = parse(packet);
+                if (r == null) { System.out.println("拒绝无效数据报"); continue; }
+                latest.put(r.id, r);
+                System.out.println("更新设备 " + r.id + "；当前最新记录：");
+                for (Reading item : latest.values()) {
+                    System.out.printf("设备 %d 坐标 (%s, %s, %s) 电量 %d%%%n",
+                            item.id, item.x, item.y, item.z, item.battery);
+                }
+            }
+        }
+    }
+
+    static Reading parse(DatagramPacket packet) {
+        if (packet.getLength() != 21) return null;
+        int start = packet.getOffset();
+        byte[] b = packet.getData();
+        int id = b[start + 2] &amp; 0xff;
+        if ((b[start] &amp; 0xff) != 0xeb || (b[start + 1] &amp; 0xff) != 0x90
+                || id == 0 || id == 255 || b[start + 3] != 1 || b[start + 4] != 13
+                || b[start + 19] != 13 || b[start + 20] != 10) return null;
+        int sum = 0;
+        for (int i = 2; i &lt;= 17; i++) sum += b[start + i] &amp; 0xff;
+        if ((sum &amp; 0xff) != (b[start + 18] &amp; 0xff)) return null;
+        ByteBuffer in = ByteBuffer.wrap(b, start + 5, 13).order(ByteOrder.BIG_ENDIAN);
+        return new Reading(id, in.getFloat(), in.getFloat(), in.getFloat(), in.get() &amp; 0xff);
+    }
+}</pre></div></div><aside class="cw-code-side"><div class="card"><h3>先找三个位置</h3><p>parse 检查；main 里的接收循环；latest.put 更新对应条目。</p><p>Reading 是普通类：final 字段保存一条有效遥测，构造方法一次填好。</p><p>复制后以相同文件名保存，与发送端一起编译运行。</p></div></aside></div></div></section>
+<section class="slide roomy" data-title="发送端：一份程序模拟两台设备" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">发送端：一份程序模拟两台设备</h2></header><div class="cw-body"><div class="cw-codegrid"><div class="card cw-code" style="--code-max:570px"><div class="cw-code-head"><strong>UdpDeviceMapSender.java</strong><button type="button" class="cw-btn sm" data-copy="UdpDeviceMapSender.java">复制完整代码</button></div><div class="cw-code-scroll" tabindex="0" data-scroll aria-label="完整源码，可滚动"><pre class="cw-src" id="UdpDeviceMapSender.java">import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+
+/** 第 19 讲发送端：一份程序模拟两台设备，各上报两条遥测。 */
+public class UdpDeviceMapSender {
+    static final int PORT = 16028;
+
+    public static void main(String[] args) throws Exception {
         try (DatagramSocket socket = new DatagramSocket()) {
             for (int[] sample : new int[][]{ {1, 87}, {2, 70}, {1, 85}, {2, 68} }) {
                 byte[] data = frame(sample[0], sample[1]);
@@ -949,73 +999,40 @@ public class UdpDeviceMapLab {
         out.put((byte) sum).put((byte) 0x0D).put((byte) 0x0A);
         return bytes;
     }
-
-    static Reading parse(DatagramPacket packet) {
-        if (packet.getLength() != 21) return null;
-        int start = packet.getOffset();
-        byte[] b = packet.getData();
-        int id = b[start + 2] &amp; 0xff;
-        if ((b[start] &amp; 0xff) != 0xeb || (b[start + 1] &amp; 0xff) != 0x90
-                || id == 0 || id == 255 || b[start + 3] != 1 || b[start + 4] != 13
-                || b[start + 19] != 13 || b[start + 20] != 10) return null;
-        int sum = 0;
-        for (int i = 2; i &lt;= 17; i++) sum += b[start + i] &amp; 0xff;
-        if ((sum &amp; 0xff) != (b[start + 18] &amp; 0xff)) return null;
-        ByteBuffer in = ByteBuffer.wrap(b, start + 5, 13).order(ByteOrder.BIG_ENDIAN);
-        return new Reading(id, in.getFloat(), in.getFloat(), in.getFloat(), in.get() &amp; 0xff);
-    }
-
-    static void receive() throws Exception {
-        Map&lt;Integer, Reading&gt; latest = new TreeMap&lt;&gt;();
-        try (DatagramSocket socket = new DatagramSocket(PORT)) {
-            socket.setSoTimeout(10000);
-            System.out.println("等待四包，端口 " + PORT);
-            for (int i = 0; i &lt; 4; i++) {
-                byte[] data = new byte[256];
-                DatagramPacket packet = new DatagramPacket(data, data.length);
-                try { socket.receive(packet); }
-                catch (SocketTimeoutException e) {
-                    System.out.println("等待超时，结束实验");
-                    break;
-                }
-                Reading r = parse(packet);
-                if (r == null) { System.out.println("拒绝无效数据报"); continue; }
-                latest.put(r.id(), r);
-                System.out.println("更新设备 " + r.id() + "；当前最新记录：");
-                for (Reading item : latest.values()) {
-                    System.out.printf("设备 %d 坐标 (%s, %s, %s) 电量 %d%%%n",
-                            item.id(), item.x(), item.y(), item.z(), item.battery());
-                }
-            }
-        }
-    }
-}</pre></div></div><aside class="cw-code-side"><div class="card"><h3>先找四个位置</h3><p>send 构造并发送；parse 检查；receive 循环；latest.put 更新对应条目。</p><p>复制后以相同文件名保存，按上一页命令运行。</p></div></aside></div></div></section>
+}</pre></div></div><aside class="cw-code-side"><div class="card"><h3>关注 2 处</h3><p>循环里只有两步：frame 组帧、send 发往本机端口，间隔 300 ms。</p><p>两台设备的身份只由帧中的 ID 字节区分，接收端据此分拣。</p></div></aside></div></div></section>
 <section class="slide roomy" data-title="一包进来先经过什么检查？" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">一包进来先经过什么检查？</h2></header><div class="cw-body"><div class="card"><pre class="cw-snippet">实际长度 21 → 帧头 / ID / 命令 / 长度 / 帧尾
 → 累加和 → 解析 Reading → 更新 Map</pre><p>任何一步不符合约定，parse 返回 null；本次不更新 Map，接收循环继续。</p></div></div></section>
-<section class="slide roomy" data-title="Reading 与 Map 的关系" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">Reading 与 Map 的关系</h2></header><div class="cw-body"><div class="card"><pre class="cw-snippet">// UdpDeviceMapLab.java 中的片段
-record Reading(int id, float x, float y, float z, int battery) {}
-Map&lt;Integer, Reading&gt; latest = new TreeMap&lt;&gt;();</pre><ul><li>Reading 是一条记录：包含同一设备的一次坐标与电量。</li><li>Map 将整数 ID 关联到 Reading；TreeMap 让示例按 ID 显示。</li></ul></div></div></section>
-<section class="slide roomy" data-title="逐行追踪 put" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">逐行追踪 put</h2></header><div class="cw-body"><div class="card"><pre class="cw-snippet">// receive 方法中的片段
+<section class="slide roomy" data-title="Reading 与 Map 的关系" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">Reading 与 Map 的关系</h2></header><div class="cw-body"><div class="card"><pre class="cw-snippet">// UdpDeviceMapReceiver.java 中的片段
+static class Reading {
+    final int id;
+    final float x, y, z;
+    final int battery;
+    Reading(int id, float x, float y, float z, int battery) {
+        this.id = id; this.x = x; this.y = y; this.z = z; this.battery = battery;
+    }
+}
+Map&lt;Integer, Reading&gt; latest = new TreeMap&lt;&gt;();</pre><ul><li>Reading 是一条记录：包含同一设备的一次坐标与电量；用普通类定义，final 字段构造后只读。</li><li>Map 将整数 ID 关联到 Reading；TreeMap 让示例按 ID 显示。</li></ul></div></div></section>
+<section class="slide roomy" data-title="逐行追踪 put" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">逐行追踪 put</h2></header><div class="cw-body"><div class="card"><pre class="cw-snippet">// 接收端 main 中的片段
 Reading r = parse(packet);
 if (r == null) { /* 拒绝并继续 */ continue; }
-latest.put(r.id(), r);</pre><p>首次出现键 1：新增。再次出现键 1：替换这个键对应的值，键 2 保持不变。</p></div></div></section>
+latest.put(r.id, r);</pre><p>首次出现键 1：新增。再次出现键 1：替换这个键对应的值，键 2 保持不变。</p></div></div></section>
 <section class="slide roomy" data-title="练一练：第三包以后" data-section="课堂检查"><header class="cw-head tight"><p class="kicker">课堂检查</p><h2 class="h2">练一练：第三包以后</h2></header><div class="cw-body"><div class="card"><p>假设第 1、2 包分别是 1→87、2→70；第 3 包是 1→85。写出 Map 两个键的值。</p></div><details class="card cw-gap"><summary>核对</summary><p>1→85，2→70。put 对已有键 1 替换值，不删除键 2。</p></details></div></section>
-<section class="slide roomy" data-title="遍历时打印谁？" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">遍历时打印谁？</h2></header><div class="cw-body"><div class="card"><pre class="cw-snippet">// receive 方法中的片段
+<section class="slide roomy" data-title="遍历时打印谁？" data-section="读代码"><header class="cw-head tight"><p class="kicker">读代码</p><h2 class="h2">遍历时打印谁？</h2></header><div class="cw-body"><div class="card"><pre class="cw-snippet">// 接收端 main 中的片段
 for (Reading item : latest.values()) {
     System.out.printf(&quot;设备 %d 电量 %d%%%n&quot;,
-            item.id(), item.battery());
+            item.id, item.battery);
 }</pre><p>values() 取出当前保存的记录；每条记录仍带有自己的设备 ID。</p></div></div></section>
 <section class="slide roomy" data-title="同一 ID 被两台设备使用" data-section="边界与决策"><header class="cw-head tight"><p class="kicker">边界与决策</p><h2 class="h2">同一 ID 被两台设备使用</h2></header><div class="cw-body"><div class="grid g2"><div class="card"><h3>程序能看到</h3><p>两个数据报的 ID 相同，因此进入同一个 Map 条目。</p></div><div class="card"><h3>本实验约定</h3><p>设备 ID 必须唯一；相同 ID 的记录按到达顺序替换。本例不识别设备冒用。</p></div></div><p>真实部署需约定身份登记与冲突处理，不能靠 Map 判断物理设备身份。</p></div></section>
 <section class="slide roomy" data-title="UDP 的“最新”有什么限制？" data-section="边界与决策"><header class="cw-head tight"><p class="kicker">边界与决策</p><h2 class="h2">UDP 的“最新”有什么限制？</h2></header><div class="cw-body"><div class="grid g2"><div class="card"><h3>发送顺序</h3><p>先发电量 87，再发电量 85。</p><h3>可能的到达顺序</h3><p>85 先到，87 后到；Map 最终保存 87。</p></div><div class="card"><h3>本实验的含义</h3><p>“最新”是最后到达并处理的有效记录，未必是设备最后发送的记录。</p><p>当前协议没有序号或发送时间，无法可靠判断真实先后；可扩展协议并定义乱序策略。</p></div></div></div></section>
-<section class="slide roomy" data-title="动手改一改：加入一次更新" data-section="动手修改"><header class="cw-head tight"><p class="kicker">动手修改</p><h2 class="h2">动手改一改：加入一次更新</h2></header><div class="cw-body"><div class="grid g2"><div class="card"><h3>把收发两侧都改到五包</h3><p>在 send 的样本末尾增加设备 1、电量 80。在 receive 中把循环上限由 4 改成 5。重新启动接收配置后再启动发送配置。</p></div><div class="card"><h3>预测并核对</h3><pre class="cw-snippet">第 4 包后：1 → 85，2 → 68
+<section class="slide roomy" data-title="动手改一改：加入一次更新" data-section="动手修改"><header class="cw-head tight"><p class="kicker">动手修改</p><h2 class="h2">动手改一改：加入一次更新</h2></header><div class="cw-body"><div class="grid g2"><div class="card"><h3>把收发两侧都改到五包</h3><p>在 <code>UdpDeviceMapSender</code> 的样本末尾增加设备 1、电量 80。在 <code>UdpDeviceMapReceiver</code> 中把循环上限由 4 改成 5。重新启动接收配置后再启动发送配置。</p></div><div class="card"><h3>预测并核对</h3><pre class="cw-snippet">第 4 包后：1 → 85，2 → 68
 第 5 包后：1 → 80，2 → 68</pre><p>记录实际收包顺序和两次 Map 输出。</p></div></div></div></section>
-<section class="slide roomy" data-title="动手验证坏帧不更新" data-section="动手修改"><header class="cw-head tight"><p class="kicker">动手修改</p><h2 class="h2">动手验证坏帧不更新</h2></header><div class="cw-body"><div class="grid g2"><div class="card"><h3>让第 3 包检查失败</h3><p>在四包原版的发送循环里，构造 data 后，若样本是设备 1、电量 85，则执行 <code>data[18] ^= 1;</code>。只改变累加和。</p></div><div class="card"><h3>四次接收，三次更新</h3><pre class="cw-snippet">第 2 包后：1 → 87，2 → 70
+<section class="slide roomy" data-title="动手验证坏帧不更新" data-section="动手修改"><header class="cw-head tight"><p class="kicker">动手修改</p><h2 class="h2">动手验证坏帧不更新</h2></header><div class="cw-body"><div class="grid g2"><div class="card"><h3>让第 3 包检查失败</h3><p>在 <code>UdpDeviceMapSender</code> 的发送循环里，构造 data 后，若样本是设备 1、电量 85，则执行 <code>data[18] ^= 1;</code>。只改变累加和。</p></div><div class="card"><h3>四次接收，三次更新</h3><pre class="cw-snippet">第 2 包后：1 → 87，2 → 70
 第 3 包：拒绝，Map 保持原样
 第 4 包后：1 → 87，2 → 68</pre><p>在日志中找出拒绝后继续的证据。</p></div></div></div></section>
-<section class="slide roomy" data-title="排查：为什么没有预期结果？" data-section="真实实验"><header class="cw-head tight"><p class="kicker">真实实验</p><h2 class="h2">排查：为什么没有预期结果？</h2></header><div class="cw-body"><div class="grid g2"><div class="card"><h3>端口占用</h3><p>关闭上一次接收端，再重新启动；同一个本机端口不能由这两个实验同时监听。</p></div><div class="card"><h3>接收超时</h3><p>先启动接收端，再尽快发包；确认 IDEA 项目 SDK、运行配置的主类和程序实参；使用终端时再检查目录。</p></div></div></div></section>
+<section class="slide roomy" data-title="排查：为什么没有预期结果？" data-section="真实实验"><header class="cw-head tight"><p class="kicker">真实实验</p><h2 class="h2">排查：为什么没有预期结果？</h2></header><div class="cw-body"><div class="grid g2"><div class="card"><h3>端口占用</h3><p>关闭上一次接收端，再重新启动；同一个本机端口不能由这两个实验同时监听。</p></div><div class="card"><h3>接收超时</h3><p>先启动接收端，再尽快发包；确认 IDEA 项目 SDK 和两个运行配置的主类；使用终端时再检查目录。</p></div></div></div></section>
 <section class="slide roomy" data-title="把记录交给慢处理会怎样？" data-section="连接下一讲"><header class="cw-head tight"><p class="kicker">连接下一讲</p><h2 class="h2">把记录交给慢处理会怎样？</h2></header><div class="cw-body"><div class="card"><pre class="cw-snippet">接收 → 检查 → 更新 Map → 耗时处理 → 下一次 receive</pre><p>如果处理需要等待，接收线程在此期间不能继续调用 receive。下一讲引入独立处理线程和有界队列，观察数据如何交接。</p></div></div></section>
 <section class="slide roomy" data-title="本讲交付" data-section="本讲验收"><header class="cw-head tight"><p class="kicker">本讲验收</p><h2 class="h2">本讲交付</h2></header><div class="cw-body"><div class="card"><ul><li>一组四包真实日志与最后两台设备的值。</li><li>一次增加第 5 包、一次坏帧后继续的预测和实测。</li><li>解释 packet、Reading 和 Map 的关系，以及同 ID 冲突的实验策略。</li></ul></div></div></section>
-<div class="deck-footer"><span>← → 翻页 · F 全屏 · O 总览</span><span class="slide-number" data-current="1" data-total="22"></span></div></div><script>
+<div class="deck-footer"><span>← → 翻页 · F 全屏 · O 总览</span><span class="slide-number" data-current="1" data-total="24"></span></div></div><script>
 /* ===== html-ppt runtime.js (verbatim except 1 x '</script' written as '<\/script' so it can live inline) ===== */
 /* html-ppt :: runtime.js
  * Keyboard-driven deck runtime. Zero dependencies.
@@ -2288,11 +2305,18 @@ for (Reading item : latest.values()) {
    * 页眉：显示当前页所在的板块；封面不显示页眉。
    * ------------------------------------------------------------------ */
   const sectionLabel = $('#cw-section');
+  const brandLabel = document.querySelector('.deck-header > span:not(.now)');
   const syncChrome = () => {
     const current = activeSlide();
     if (!current) return;
     deck.classList.toggle('no-chrome', current.hasAttribute('data-chrome'));
-    if (sectionLabel) sectionLabel.textContent = current.getAttribute('data-section') || '';
+    if (!sectionLabel) return;
+    const text = (current.getAttribute('data-section') || '').trim();
+    /* 与本页 kicker 或右上角课程标签重复时留空，避免左上角出现两行相同文字 */
+    const kicker = current.querySelector('.kicker');
+    const repeated = (kicker && kicker.textContent.trim() === text)
+      || (brandLabel && text && brandLabel.textContent.includes(text));
+    sectionLabel.textContent = repeated ? '' : text;
   };
   const chromeObserver = new MutationObserver(syncChrome);
   slides.forEach((s) => chromeObserver.observe(s, { attributes: true, attributeFilter: ['class'] }));
@@ -2899,8 +2923,11 @@ document.querySelectorAll('[data-demo]').forEach(root => {
     }
   }
 
+  const nextBtn = root.querySelector('[data-demo-next]');
+  const backBtn = root.querySelector('[data-demo-back]');
   const show = () => {
     output.textContent = steps[index]; count.textContent = `${index + 1} / ${steps.length}`;
+    nextBtn.disabled = index >= steps.length - 1; backBtn.disabled = index <= 0;
     const box = (label, value, cls = '') => `<div class="cw-visual-box ${cls}"><small>${label}</small><strong>${value}</strong></div>`;
     const arrow = '<span class="cw-visual-arrow">→</span>';
     if (title.includes('Map 帮我们')) {
