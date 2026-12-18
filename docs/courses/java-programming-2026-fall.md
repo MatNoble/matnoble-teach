@@ -44,10 +44,10 @@ const part3Lectures = [
   { chap: '3.7', topic: '心跳、设备超时与状态恢复', lesson: 'lec21' }
 ]
 
-// 第四篇课件待审核：暂不含 lesson 字段，页面显示「待更新 🔒」；审核通过后补回 lesson 并恢复课件文件
+// 第四篇课件：4.1、4.2 已开放；4.3 待审核，暂不含 lesson 字段，页面显示「待更新 🔒」
 const part4Lectures = [
-  { chap: '4.1', topic: '遥测告警、CSV 保存与轨迹核对' },
-  { chap: '4.2', topic: '多设备遥测系统整合与联调' },
+  { chap: '4.1', topic: '遥测告警、CSV 保存与轨迹核对', lesson: 'lec22' },
+  { chap: '4.2', topic: '多设备遥测系统整合与联调', lesson: 'lec23' },
   { chap: '4.3', topic: '面向对象实践与课程设计成果整理' }
 ]
 </script>
