@@ -221,18 +221,13 @@ const CDN_BASE = '/pdf/discrete/2026-2027-1'
   <tbody>
     <tr>
       <td class="chap-num">6.1</td>
-      <td class="chap-title">二部图、匹配与总复习</td>
-      <td class="download-cell"><a :href="CDN_BASE + '/6-1_Bipartite_Graphs_and_Matching.pdf'" target="_blank" rel="noopener" class="btn-dl">PDF 📂</a></td>
+      <td class="chap-title">平面图</td>
+      <td class="download-cell"><a :href="CDN_BASE + '/6-1_Planar_Graphs.pdf'" target="_blank" rel="noopener" class="btn-dl">PDF 📂</a></td>
     </tr>
     <tr>
       <td class="chap-num">6.2</td>
-      <td class="chap-title">欧拉图与哈密顿图</td>
-      <td class="download-cell"><a :href="CDN_BASE + '/6-2_Euler_Hamiltonian_Graphs.pdf'" target="_blank" rel="noopener" class="btn-dl">PDF 📂</a></td>
-    </tr>
-    <tr>
-      <td class="chap-num">6.3</td>
-      <td class="chap-title">平面图</td>
-      <td class="download-cell"><a :href="CDN_BASE + '/6-3_Planar_Graphs.pdf'" target="_blank" rel="noopener" class="btn-dl">PDF 📂</a></td>
+      <td class="chap-title">二部图与匹配</td>
+      <td class="download-cell"><a :href="CDN_BASE + '/6-2_Bipartite_Graphs_and_Matching.pdf'" target="_blank" rel="noopener" class="btn-dl">PDF 📂</a></td>
     </tr>
   </tbody>
 </table>
